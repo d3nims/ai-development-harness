@@ -1,0 +1,81 @@
+{
+  "$schema": "../schemas/embedded-harness-installation-request.schema.json",
+  "schema_version": 2,
+  "mode": "embedded-harness-installation-request",
+  "operation": "installation-request",
+  "installation_scope": "core-only",
+  "source": {
+    "adaptation_plan_sha256": "ad91bb1f7c390dc8c7874bb33a521a4452471186419ea62b9c177b5fa2eb7341",
+    "bootstrap_adoption_plan_sha256": "3c0c71604c9fc43efefb9882bbcdad9b65ba134ecbe59cce67e9292afc828f28",
+    "pilot_evaluation_sha256": "5edd07e14cbfceea42b7b69155b8175fae2247eef2e53f95c42c72bef58e4622"
+  },
+  "harness_source": {
+    "repository": "example/harness-repository",
+    "version": "0.1.0-dev.4",
+    "commit": "abcdef0123456789abcdef0123456789abcdef01"
+  },
+  "target_project": {
+    "repository": "example/core-only-target-project",
+    "default_branch": "main",
+    "project_kind": "service"
+  },
+  "target_task_branch": "agent/example-core-only-installation",
+  "expected_target_base_commit": "0123456789abcdef0123456789abcdef01234567",
+  "project_local_authority_path": "docs/project-local-authority.md",
+  "selected_agents": [
+    "claude",
+    "codex"
+  ],
+  "policy_bindings": [
+    {
+      "role": "context-efficiency-policy",
+      "binding": "embedded-in-procedure",
+      "procedure_path": "docs/project-local-authority.md"
+    },
+    {
+      "role": "delivery-policy",
+      "binding": "not-applicable",
+      "reason_code": "no-git-remote"
+    },
+    {
+      "role": "failure-policy",
+      "binding": "reviewer-asserted",
+      "note": "Escalation follows this project's existing on-call runbook, which no installed artifact governs."
+    },
+    {
+      "role": "observability-policy",
+      "binding": "enforced-by-hook",
+      "hook_event": "SessionStart"
+    },
+    {
+      "role": "ownership-record",
+      "binding": "embedded-in-procedure",
+      "procedure_path": "docs/project-local-authority.md"
+    },
+    {
+      "role": "security-boundaries",
+      "binding": "embedded-in-procedure",
+      "procedure_path": "docs/project-local-authority.md"
+    },
+    {
+      "role": "validation-policy",
+      "binding": "not-applicable",
+      "reason_code": "no-automated-validation"
+    },
+    {
+      "role": "workflow-routing-policy",
+      "binding": "embedded-in-procedure",
+      "procedure_path": "docs/project-local-authority.md"
+    }
+  ],
+  "ownership": {
+    "installed_files_owner": "target-project",
+    "configuration_owner": "target-project"
+  },
+  "overwrite_policy": {
+    "overwrite_existing": false,
+    "merge_existing": false,
+    "delete_existing": false,
+    "automatic_upgrade": false
+  }
+}

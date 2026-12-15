@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:target-project-pilot-plan",
+  "title": "AI Development Harness Target-project Pilot Plan (explicit target-project-owned predeclared write scope)",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "pilot_id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "task_branch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "not": {
+        "enum": ["@", "HEAD"]
+      },
+      "pattern": "^(?!@$)(?!-)(?!/)(?!.*\\/$)(?!.*\\.$)(?!.*\\/\\/)(?!.*\\.\\.)(?!.*@\\{)(?!.*(?:^|\\/)\\.)(?!.*(?:^|\\/)[^\\/]*\\.lock(?:\\/|$))[^\\x00-\\x20\\x7f\\ufeff~^:?*\\[\\\\]+$"
+    },
+    "safe_repo_relative_file_path": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.\\.?(/|$))(?!.*/\\.\\.?(/|$))[^\\x00-\\x1f\\ufeff]+(?<!/)$"
+    },
+    "artifact_role": {
+      "enum": [
+        "adaptation-record",
+        "assurance-record",
+        "ci-validation-definition",
+        "external-review-record",
+        "independent-validation-record",
+        "migration-plan",
+        "production-verification-record",
+        "provenance-record",
+        "repository-rules",
+        "rollback-plan",
+        "security-privacy-review-record",
+        "tool-entry-adapters",
+        "validation-entrypoint"
+      ]
+    },
+    "stage_id": {
+      "enum": [
+        "obtain-human-approval",
+        "perform-external-review",
+        "perform-independent-validation-review",
+        "perform-production-readiness-review",
+        "perform-production-runtime-verification",
+        "perform-security-privacy-review",
+        "perform-triggered-specialist-review",
+        "prepare-draft-pr",
+        "prepare-pilot",
+        "prepare-task-branch",
+        "review-managed-paths",
+        "review-migration-plan",
+        "review-protected-resources",
+        "review-rollback-plan",
+        "run-broad-validation",
+        "run-ci-validation",
+        "run-focused-validation",
+        "verify-assurance-classification",
+        "verify-source-plan"
+      ]
+    },
+    "evidence_item": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "target_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "default_branch", "project_kind", "observed_commit"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_kind": {
+          "enum": ["documentation", "service", "library", "application", "monorepo", "other"]
+        },
+        "observed_commit": {
+          "$ref": "#/$defs/commit_sha"
+        }
+      }
+    },
+    "artifact_write_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "target_path", "content"],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/artifact_role"
+        },
+        "target_path": {
+          "$ref": "#/$defs/safe_repo_relative_file_path"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 65536
+        }
+      }
+    },
+    "declared_stage_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "status", "evidence"],
+      "properties": {
+        "stage": {
+          "$ref": "#/$defs/stage_id"
+        },
+        "status": {
+          "enum": ["passed", "failed", "not-performed"]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence_item"
+        }
+      }
+    },
+    "review_evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence"],
+      "properties": {
+        "status": {
+          "enum": ["approved", "rejected", "not-performed"]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence_item"
+        }
+      }
+    },
+    "assurance_evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence"],
+      "properties": {
+        "status": {
+          "enum": ["provided", "not-required", "missing"]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence_item"
+        }
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "mode",
+    "operation",
+    "source",
+    "target_project",
+    "pilot_id",
+    "task_branch",
+    "commit_message",
+    "artifact_writes",
+    "declared_stage_evidence",
+    "diff_review",
+    "human_approval",
+    "rollback_evidence",
+    "production_verification",
+    "owner"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../schemas/target-project-pilot-plan.schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "target-project-pilot-plan"
+    },
+    "operation": {
+      "const": "pilot-plan"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bootstrap_adoption_plan_sha256"],
+      "properties": {
+        "bootstrap_adoption_plan_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        }
+      }
+    },
+    "target_project": {
+      "$ref": "#/$defs/target_project"
+    },
+    "pilot_id": {
+      "$ref": "#/$defs/pilot_id"
+    },
+    "task_branch": {
+      "$ref": "#/$defs/task_branch"
+    },
+    "commit_message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "artifact_writes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/artifact_write_item"
+      }
+    },
+    "declared_stage_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/declared_stage_item"
+      }
+    },
+    "diff_review": {
+      "$ref": "#/$defs/review_evidence_item"
+    },
+    "human_approval": {
+      "$ref": "#/$defs/review_evidence_item"
+    },
+    "rollback_evidence": {
+      "$ref": "#/$defs/assurance_evidence_item"
+    },
+    "production_verification": {
+      "$ref": "#/$defs/assurance_evidence_item"
+    },
+    "owner": {
+      "const": "target-project"
+    }
+  }
+}

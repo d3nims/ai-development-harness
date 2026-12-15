@@ -1,0 +1,735 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:embedded-harness-installation-report",
+  "title": "AI Development Harness Embedded Core-only Installation Report (deterministic)",
+  "description": "Deterministic machine-readable result of one Core-only embedded harness installation invocation, in either dry-run or apply mode. Contains no timestamp, hostname, username, temporary path, random identifier, or absolute filesystem path.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "owner_name": {
+      "type": "string",
+      "pattern": "^[^/\\s]+/[^/\\s]+$"
+    },
+    "readiness_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "claude_ready",
+        "codex_ready"
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "READY",
+            "NOT_READY"
+          ]
+        },
+        "claude_ready": {
+          "type": "boolean"
+        },
+        "codex_ready": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "automatic_upgrade_performed",
+    "blocked",
+    "concurrency_control",
+    "conflicts",
+    "deployment_performed",
+    "dry_run",
+    "expected_target_base_commit",
+    "harness_source",
+    "installation_scope",
+    "mode",
+    "operation",
+    "ownership",
+    "planned_artifacts",
+    "project_local_authority_path",
+    "readiness",
+    "result",
+    "rollback_attempted",
+    "rollback_completed",
+    "schema_version",
+    "selected_agents",
+    "source",
+    "target_git_commit_performed",
+    "target_git_push_performed",
+    "target_project",
+    "target_pull_request_created",
+    "target_task_branch",
+    "writes_attempted",
+    "writes_completed"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../schemas/embedded-harness-installation-report.schema.json"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "embedded-harness-installation"
+    },
+    "operation": {
+      "enum": [
+        "dry-run",
+        "apply"
+      ]
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "installation_scope": {
+      "const": "core-only"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adaptation_plan_sha256",
+        "bootstrap_adoption_plan_sha256",
+        "pilot_evaluation_sha256",
+        "installation_request_sha256"
+      ],
+      "properties": {
+        "adaptation_plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bootstrap_adoption_plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "pilot_evaluation_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "installation_request_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "harness_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "version",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/owner_name"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?$"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit"
+        }
+      }
+    },
+    "target_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Deliberately excludes any commit field: `expected_target_base_commit` is this report's only commit representation, mirroring the installation request's canonical target base commit rule.",
+      "required": [
+        "repository",
+        "default_branch",
+        "project_kind"
+      ],
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/owner_name"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_kind": {
+          "enum": [
+            "documentation",
+            "service",
+            "library",
+            "application",
+            "monorepo",
+            "other"
+          ]
+        }
+      }
+    },
+    "target_task_branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_target_base_commit": {
+      "$ref": "#/$defs/commit"
+    },
+    "project_local_authority_path": {
+      "type": "string",
+      "minLength": 4,
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.{1,2}(/|$))(?!.*/\\.{1,2}(/|$))[^\\x00-\\x1f\\ufeff]+\\.md$"
+    },
+    "selected_agents": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "claude",
+          "codex"
+        ]
+      }
+    },
+    "planned_artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "target_path",
+          "sha256"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "repository-rules",
+              "codex-entry-adapter",
+              "claude-entry-adapter",
+              "security-boundaries",
+              "validation-policy",
+              "delivery-policy",
+              "failure-policy",
+              "context-efficiency-policy",
+              "workflow-routing-policy",
+              "observability-policy",
+              "task-run-schema",
+              "task-run-recorder",
+              "task-run-evaluator",
+              "ownership-record",
+              "validation-entrypoint",
+              "readiness-schema",
+              "adaptation-record",
+              "provenance-record",
+              "installation-record"
+            ]
+          },
+          "target_path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\.{1,2}$)[^/\\\\\\x00-\\x1f\\x7f]+$"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "subject",
+          "reason"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "source-adaptation-plan-blocked",
+              "source-bootstrap-plan-blocked",
+              "source-pilot-evaluation-not-accepted",
+              "target-path-conflict",
+              "target-path-outside-managed-scope",
+              "target-path-protected-overlap",
+              "target-path-parent-symlink-escape",
+              "target-root-concurrency-conflict"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "concurrency_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "required", "acquired"],
+      "properties": {
+        "mode": { "const": "advisory-exclusive-target-root" },
+        "required": { "const": true },
+        "acquired": { "type": "boolean" }
+      }
+    },
+    "readiness": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/readiness_result"
+        }
+      ]
+    },
+    "writes_attempted": {
+      "type": "boolean"
+    },
+    "writes_completed": {
+      "type": "boolean"
+    },
+    "rollback_attempted": {
+      "type": "boolean"
+    },
+    "rollback_completed": {
+      "type": "boolean"
+    },
+    "result": {
+      "enum": [
+        "planned",
+        "blocked",
+        "installed",
+        "rolled-back"
+      ]
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "installed_files_owner",
+        "configuration_owner"
+      ],
+      "properties": {
+        "installed_files_owner": {
+          "const": "target-project"
+        },
+        "configuration_owner": {
+          "const": "target-project"
+        }
+      }
+    },
+    "deployment_performed": {
+      "const": false
+    },
+    "target_git_commit_performed": {
+      "const": false
+    },
+    "target_git_push_performed": {
+      "const": false
+    },
+    "target_pull_request_created": {
+      "const": false
+    },
+    "automatic_upgrade_performed": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "dry-run"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dry_run": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "apply"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dry_run": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dry_run": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "const": "dry-run"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dry_run": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "const": "apply"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dry_run": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "concurrency_control": {
+            "properties": {
+              "acquired": { "const": false }
+            }
+          },
+          "writes_attempted": {
+            "const": false
+          },
+          "writes_completed": {
+            "const": false
+          },
+          "rollback_attempted": {
+            "const": false
+          },
+          "rollback_completed": {
+            "const": false
+          },
+          "result": {
+            "enum": [
+              "planned",
+              "blocked"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "writes_attempted": { "const": true }
+        }
+      },
+      "then": {
+        "properties": {
+          "concurrency_control": {
+            "properties": {
+              "acquired": { "const": true }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blocked": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "const": "blocked"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "blocked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocked": {
+            "const": true
+          },
+          "writes_completed": {
+            "const": false
+          },
+          "conflicts": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blocked": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "enum": [
+              "planned",
+              "installed",
+              "rolled-back"
+            ]
+          },
+          "conflicts": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "planned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocked": {
+            "const": false
+          },
+          "writes_attempted": {
+            "const": false
+          },
+          "writes_completed": {
+            "const": false
+          },
+          "conflicts": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "installed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dry_run": {
+            "const": false
+          },
+          "operation": {
+            "const": "apply"
+          },
+          "blocked": {
+            "const": false
+          },
+          "writes_attempted": {
+            "const": true
+          },
+          "writes_completed": {
+            "const": true
+          },
+          "rollback_attempted": {
+            "const": false
+          },
+          "rollback_completed": {
+            "const": false
+          },
+          "conflicts": {
+            "maxItems": 0
+          },
+          "readiness": {
+            "$ref": "#/$defs/readiness_result",
+            "properties": {
+              "result": {
+                "const": "READY"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "rolled-back"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dry_run": {
+            "const": false
+          },
+          "operation": {
+            "const": "apply"
+          },
+          "writes_attempted": {
+            "const": true
+          },
+          "writes_completed": {
+            "const": false
+          },
+          "rollback_attempted": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "writes_completed": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "const": "installed"
+          },
+          "dry_run": {
+            "const": false
+          },
+          "writes_attempted": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rollback_completed": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rollback_attempted": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rollback_attempted": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "writes_attempted": {
+            "const": true
+          },
+          "writes_completed": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "installed"
+          },
+          "selected_agents": {
+            "contains": {
+              "const": "claude"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "readiness": {
+            "properties": {
+              "claude_ready": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "installed"
+          },
+          "selected_agents": {
+            "contains": {
+              "const": "codex"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "readiness": {
+            "properties": {
+              "codex_ready": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

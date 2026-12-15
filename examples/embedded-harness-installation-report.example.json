@@ -1,0 +1,251 @@
+{
+  "$schema": "../schemas/embedded-harness-installation-report.schema.json",
+  "schema_version": 1,
+  "mode": "embedded-harness-installation",
+  "operation": "dry-run",
+  "dry_run": true,
+  "installation_scope": "core-only",
+  "source": {
+    "adaptation_plan_sha256": "7bd7e99d257acb9d82ea1e459d7bf46069592ef71e686f41c5a11fde27c967ef",
+    "bootstrap_adoption_plan_sha256": "23bb4fdc62fed208fbf81b11a7f77a0bad231c185ca8afff40dfa8cbd32264da",
+    "pilot_evaluation_sha256": "623598cf9ede3b7af00c531f6df896b3ec1dd765412903c7275fee2923454974",
+    "installation_request_sha256": "b3733b34131e2d358636b89d0f70e730984945377d8cc4ed9fbbae8dd6d8ced3"
+  },
+  "harness_source": {
+    "repository": "example/harness-repository",
+    "version": "0.1.0-dev.4",
+    "commit": "abcdef0123456789abcdef0123456789abcdef01"
+  },
+  "target_project": {
+    "repository": "example/core-only-target-project",
+    "default_branch": "main",
+    "project_kind": "service"
+  },
+  "target_task_branch": "agent/example-core-only-installation",
+  "expected_target_base_commit": "0123456789abcdef0123456789abcdef01234567",
+  "project_local_authority_path": "docs/project-local-authority.md",
+  "selected_agents": [
+    "claude",
+    "codex"
+  ],
+  "planned_artifacts": [
+    {
+      "role": "context-efficiency-policy",
+      "target_path": ".ai-harness-CONTEXT_EFFICIENCY.md",
+      "sha256": "5942f29e6280df703fb0885fe3ebfb73d72b790c0e74dcbabd399135823d2a64"
+    },
+    {
+      "role": "delivery-policy",
+      "target_path": ".ai-harness-DELIVERY.md",
+      "sha256": "97815361aa22a87b7b8e56d296819655063ddfb4a4e1da89e0b3097cef0a4a3e"
+    },
+    {
+      "role": "failure-policy",
+      "target_path": ".ai-harness-FAILURE.md",
+      "sha256": "186386797115a1f13d24e7b093dd4db7e1f1cb68d91f312e1cd3a0ce7651e921"
+    },
+    {
+      "role": "observability-policy",
+      "target_path": ".ai-harness-OBSERVABILITY.md",
+      "sha256": "2d664bc8254bac14608a678e9d48459bd853ef0abb08b7472aecb06b0f0fed79"
+    },
+    {
+      "role": "ownership-record",
+      "target_path": ".ai-harness-OWNERSHIP.md",
+      "sha256": "87fe381af2e40b2bd4e46745e949325555dc2246d0120bab26efda3c905aa16d"
+    },
+    {
+      "role": "security-boundaries",
+      "target_path": ".ai-harness-SECURITY_BOUNDARIES.md",
+      "sha256": "85264bd82a42169184b7b7c9b20ffd8e50ddaaff72a3978eda84b486253abf70"
+    },
+    {
+      "role": "validation-policy",
+      "target_path": ".ai-harness-VALIDATION.md",
+      "sha256": "dcf9a2343ff6e447557abb4751a0192ca7cf5be74a44619826607158cfd0cde9"
+    },
+    {
+      "role": "workflow-routing-policy",
+      "target_path": ".ai-harness-WORKFLOW_ROUTING.md",
+      "sha256": "dae243fbde06a796d4967f9352080dc150bc33558be3bf7b18b4ae5f7a831b9f"
+    },
+    {
+      "role": "adaptation-record",
+      "target_path": ".ai-harness-adaptation.json",
+      "sha256": "6d77bddb31f344ca54469d7fd906e4f4750415e633ebad68f2928d341de4bf52"
+    },
+    {
+      "role": "validation-entrypoint",
+      "target_path": ".ai-harness-check_target_agent_readiness.py",
+      "sha256": "ebbc90fc9dbc5f94921fa302ded150d1706a032b12576fc3bd96c4ee44cfbb55"
+    },
+    {
+      "role": "task-run-evaluator",
+      "target_path": ".ai-harness-evaluate_task_runs.py",
+      "sha256": "27eb0a6e3a68d363b293686140957d89e93894e7be88d8cb43ad93a8ee1d219f"
+    },
+    {
+      "role": "installation-record",
+      "target_path": ".ai-harness-installation.json",
+      "sha256": "840d98e886ff553a38ac6106f36dbd04335a9479024baf13d6bce3ea6e3dbf78"
+    },
+    {
+      "role": "provenance-record",
+      "target_path": ".ai-harness-provenance.json",
+      "sha256": "193b343cfdc9c5dffb6ed045a3ff22066db78f51e280b492bae46f33d931bf32"
+    },
+    {
+      "role": "task-run-recorder",
+      "target_path": ".ai-harness-record_task_run.py",
+      "sha256": "751ef4b029d5af53d80a9e3b31c44d3c7f483795be59eb0594685a04bd3ac7bb"
+    },
+    {
+      "role": "readiness-schema",
+      "target_path": ".ai-harness-target-project-agent-readiness.schema.json",
+      "sha256": "f44dda1f13ac3015949aa822b7cbb0125de818fa60bcbfccc7e3a47476ade794"
+    },
+    {
+      "role": "task-run-schema",
+      "target_path": ".ai-harness-task-run-record.schema.json",
+      "sha256": "fd7ed54f7659012b2593a105ff024ea63dd345cc5501e7f04dc1709374b8c7f1"
+    },
+    {
+      "role": "codex-entry-adapter",
+      "target_path": "AGENTS.md",
+      "sha256": "943c9a5ca08e8248a68976d8ffafc4ade2e7e1a89a94dbf3952dd41b5647a9de"
+    },
+    {
+      "role": "claude-entry-adapter",
+      "target_path": "CLAUDE.md",
+      "sha256": "dd2fca5a2d4f95d40a1d923734937168ff1d487e7e05e7c2632e231591e00fbd"
+    },
+    {
+      "role": "repository-rules",
+      "target_path": "PROJECT_RULES.md",
+      "sha256": "4406617325b679ecf5fefd9c6bbb56eb15b997002b539ac9892ca0c414cf9a9d"
+    }
+  ],
+  "conflicts": [
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-CONTEXT_EFFICIENCY.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-WORKFLOW_ROUTING.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-OBSERVABILITY.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-task-run-record.schema.json",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-record_task_run.py",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-evaluate_task_runs.py",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-DELIVERY.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-FAILURE.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-OWNERSHIP.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-SECURITY_BOUNDARIES.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-VALIDATION.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-adaptation.json",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-installation.json",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-provenance.json",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-target-project-agent-readiness.schema.json",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": ".ai-harness-check_target_agent_readiness.py",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": "AGENTS.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": "CLAUDE.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-outside-managed-scope",
+      "subject": "PROJECT_RULES.md",
+      "reason": "planned artifact path is not covered by an approved managed path"
+    },
+    {
+      "code": "target-path-protected-overlap",
+      "subject": "PROJECT_RULES.md",
+      "reason": "planned artifact path overlaps a declared protected resource"
+    }
+  ],
+  "blocked": true,
+  "concurrency_control": {
+    "mode": "advisory-exclusive-target-root",
+    "required": true,
+    "acquired": false
+  },
+  "readiness": null,
+  "writes_attempted": false,
+  "writes_completed": false,
+  "rollback_attempted": false,
+  "rollback_completed": false,
+  "result": "blocked",
+  "ownership": {
+    "installed_files_owner": "target-project",
+    "configuration_owner": "target-project"
+  },
+  "deployment_performed": false,
+  "target_git_commit_performed": false,
+  "target_git_push_performed": false,
+  "target_pull_request_created": false,
+  "automatic_upgrade_performed": false
+}

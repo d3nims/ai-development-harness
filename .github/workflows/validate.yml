@@ -1,0 +1,120 @@
+name: Harness validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harness-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate harness (${{ matrix.runner }})
+    # ubuntu-24.04-arm runs the same gate on a real arm64 kernel, so the
+    # installer's unmocked openat2 apply tests cover Linux/arm64 too.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Run broad validation gate
+        run: bash scripts/check_harness.sh
+
+  installer-macos:
+    name: Installer apply tests (${{ matrix.runner }})
+    # Real macOS kernels for the installer's O_NOFOLLOW_ANY apply path. Only
+    # test modules marked `# harness-ci-platforms: ... macos` run here: the
+    # lifecycle scripts stay Linux-only and refuse on macOS, so the Linux jobs
+    # above remain the broad gate.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - macos-15
+          - macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Run macOS-marked test modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          modules=$(grep -lE '^# harness-ci-platforms:.* macos( |$)' tests/test_*.py | sed -e 's#^tests/#tests.#' -e 's#\.py$##')
+          test -n "$modules"
+          for module in $modules; do
+            python3 -m unittest "$module" -v
+          done
+
+  installer-windows:
+    name: Installer apply tests (${{ matrix.runner }})
+    # Real Windows kernels for the installer's NtCreateFile apply path, the
+    # pilot executor (it runs before installation in the adoption
+    # walkthrough) and the optional add-ons. The lifecycle scripts stay
+    # POSIX-only, so the Linux jobs above remain the broad gate.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - windows-latest
+          - windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      # The installer compares harness files byte-for-byte with pinned Git
+      # blobs, so the harness must be checked out without CRLF conversion.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      # Every test module marked `# harness-ci-platforms: ... windows` runs,
+      # each in its own process: running one after another in a single
+      # process trips their bytecode checks. A new add-on test opts in with
+      # that marker line; this workflow does not list modules by name.
+      - name: Run Windows-marked test modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          modules=$(grep -lE '^# harness-ci-platforms:.* windows( |$)' tests/test_*.py | sed -e 's#^tests/#tests.#' -e 's#\.py$##')
+          test -n "$modules"
+          for module in $modules; do
+            python -m unittest "$module" -v
+          done

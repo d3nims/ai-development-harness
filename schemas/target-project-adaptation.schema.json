@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:target-project-adaptation",
+  "title": "AI Development Harness Target-project Adaptation Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?$"
+    },
+    "safe_repo_relative_path": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.\\.?(/|$))(?!.*/\\.\\.?(/|$))[^\\x00]+$"
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "harness_source",
+    "target_project",
+    "inspection_evidence",
+    "selected_profiles",
+    "preferences",
+    "ownership",
+    "protected_resources",
+    "managed_paths",
+    "pilot_write_paths",
+    "upgrade_policy"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "harness_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "version", "commit"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "version": {
+          "$ref": "#/$defs/manifest_version"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "target_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "default_branch", "project_kind"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_kind": {
+          "enum": [
+            "documentation",
+            "service",
+            "library",
+            "application",
+            "monorepo",
+            "other"
+          ]
+        }
+      }
+    },
+    "inspection_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "selected_profiles": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile_id", "profile_version", "selection_evidence"],
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "profile_version": {
+            "$ref": "#/$defs/manifest_version"
+          },
+          "selection_evidence": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt_body_language",
+        "agent_report_language",
+        "commit_message_language",
+        "pr_title_language",
+        "shell_environment"
+      ],
+      "properties": {
+        "prompt_body_language": { "type": "string", "minLength": 1 },
+        "agent_report_language": { "type": "string", "minLength": 1 },
+        "commit_message_language": { "type": "string", "minLength": 1 },
+        "pr_title_language": { "type": "string", "minLength": 1 },
+        "shell_environment": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["configuration_owner", "rendered_files_owner"],
+      "properties": {
+        "configuration_owner": { "const": "target-project" },
+        "rendered_files_owner": { "const": "target-project" }
+      }
+    },
+    "protected_resources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/safe_repo_relative_path"
+      }
+    },
+    "managed_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/safe_repo_relative_path"
+      }
+    },
+    "pilot_write_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "allOf": [
+          {"$ref": "#/$defs/safe_repo_relative_path"},
+          {"not": {"pattern": "/$"}}
+        ]
+      }
+    },
+    "upgrade_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automatic",
+        "require_dry_run",
+        "require_diff_review",
+        "require_task_branch",
+        "require_draft_pr"
+      ],
+      "properties": {
+        "automatic": { "const": false },
+        "require_dry_run": { "const": true },
+        "require_diff_review": { "const": true },
+        "require_task_branch": { "const": true },
+        "require_draft_pr": { "const": true }
+      }
+    }
+  }
+}

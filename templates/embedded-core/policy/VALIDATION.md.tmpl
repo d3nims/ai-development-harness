@@ -1,0 +1,36 @@
+# Validation Evidence
+
+검증 명령을 고르거나 검증 결과를 보고할 때 읽습니다. 실행하지 않은 검증을
+성공으로 쓰지 않는 규칙은 [PROJECT_RULES.md](PROJECT_RULES.md)에 있습니다.
+
+## Evidence Layers
+
+다음 다섯 계층은 서로를 대신하지 않습니다. 보고할 때 계층별로 따로 적습니다.
+
+1. coding-agent local validation
+2. independent CI validation
+3. external PR review
+4. manual 또는 browser verification
+5. production 또는 runtime verification
+
+## Execution Order
+
+작업 관련 focused validation을 먼저 실행하고, 통과한 뒤 available한 broad
+validation을 실행합니다. 변경 전후 `git diff --check`를 실행합니다.
+
+<!-- direct-agent-readiness:focused-validation=true -->
+<!-- direct-agent-readiness:broad-validation=conditional -->
+
+위 두 줄은 readiness checker가 읽는 marker이며 위 문장을 반복할 뿐입니다.
+broad validation은 이 저장소에 실제 gate가 있을 때 실행합니다. 설치 시점에는
+그 명령을 추정하지 않았으며, 이 절 아래에 선언하는 것은 이 저장소의
+책임입니다.
+
+## Readiness Check
+
+harness 구조가 온전한지는 아래 read-only 명령으로 확인합니다. 이 저장소를
+수정하지 않고 network에 접근하지 않으며, 출력 계약은
+[.ai-harness-target-project-agent-readiness.schema.json](.ai-harness-target-project-agent-readiness.schema.json)이
+설명합니다. 코드 품질이나 test coverage는 평가하지 않습니다.
+
+    python3 .ai-harness-check_target_agent_readiness.py --target-root .

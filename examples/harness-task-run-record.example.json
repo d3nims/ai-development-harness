@@ -1,0 +1,61 @@
+{
+  "$schema": "../schemas/harness-task-run-record.schema.json",
+  "schema_version": 1,
+  "mode": "harness-task-run-record",
+  "operation": "task-run-record",
+  "task_id": "task-20260816-0001",
+  "harness": {
+    "commit": "7599f0eb720721441367e69afc6b8b95ee6b66d4",
+    "version": "0.1.0-dev.12"
+  },
+  "target": {
+    "repository": "example/target-project"
+  },
+  "agent": {
+    "tool": "claude-code",
+    "model": "claude-sonnet-5"
+  },
+  "routing": {
+    "initial_classification": "standard",
+    "final_classification": "standard",
+    "classification_escalations": 0,
+    "classification_deescalations": 0,
+    "architect_gate": "none",
+    "reviewer_gate": "none",
+    "human_gate": "not-used"
+  },
+  "execution_topology": {
+    "primary_agent_invocations": 1,
+    "physical_subagent_count": 0,
+    "independent_reviewer_invocations": 0
+  },
+  "loops": {
+    "validation_corrections": 1,
+    "reviewer_must_fix": 0,
+    "reframes": 0,
+    "tool_failure_escalations": 0
+  },
+  "context_efficiency": {
+    "authority_documents_inspected": 3,
+    "project_files_inspected": 4
+  },
+  "validation": {
+    "focused_runs": 2,
+    "broad_runs": 1,
+    "final_focused_status": "passed",
+    "final_broad_status": "passed"
+  },
+  "result": {
+    "outcome": "completed",
+    "first_pass_success": false,
+    "files_changed": 2
+  },
+  "usage": {
+    "token_usage_status": "unavailable"
+  },
+  "timing": {
+    "started_at": "2026-08-16T05:00:00Z",
+    "finished_at": "2026-08-16T05:12:00Z",
+    "elapsed_seconds": 720
+  }
+}

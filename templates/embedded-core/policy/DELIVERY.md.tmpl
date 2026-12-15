@@ -1,0 +1,21 @@
+# Supervised Delivery
+
+commit, push, PR을 만들 때 읽습니다. 두 delivery mode와 Git 금지 사항은
+[PROJECT_RULES.md](PROJECT_RULES.md)에 있습니다.
+
+## Before Delivery
+
+- push 전에 repository, remote, base branch, 정확한 task branch를 확인합니다.
+- stage할 파일 목록이 승인된 범위와 일치하는지 `git status`로 확인합니다.
+- Draft PR 본문에는 실제로 관측한 validation evidence만 적습니다. CI가 아직
+  끝나지 않았으면 그 상태를 그대로 적습니다.
+
+## Draft PR Boundary
+
+external review는 사용자가 시작합니다. Draft PR, review 통과, CI 성공은 Ready나
+merge 승인이 아니며, Ready와 merge는 각각 별도의 사용자 승인 후에만 합니다.
+
+<!-- direct-agent-readiness:ready-approval=user-controlled -->
+<!-- direct-agent-readiness:merge-approval=user-controlled -->
+
+위 두 줄은 readiness checker가 읽는 marker이며 위 문장을 반복할 뿐입니다.

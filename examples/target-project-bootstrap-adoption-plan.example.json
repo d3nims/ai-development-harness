@@ -1,0 +1,228 @@
+{
+  "$schema": "../schemas/target-project-bootstrap-adoption-plan.schema.json",
+  "schema_version": 2,
+  "mode": "target-project-bootstrap-adoption",
+  "operation": "dry-run",
+  "read_only": true,
+  "source": {
+    "adaptation_plan_sha256": "ad91bb1f7c390dc8c7874bb33a521a4452471186419ea62b9c177b5fa2eb7341",
+    "assurance_contract_sha256": "87019f0374a9377dcaa028d3f161ab9aa96aaf312875b6bc572d0e9be14b043e"
+  },
+  "harness_source": {
+    "repository": "example/harness-repository",
+    "version": "0.1.0-dev.4",
+    "commit": "abcdef0123456789abcdef0123456789abcdef01"
+  },
+  "target_project": {
+    "repository": "example/core-only-target-project",
+    "default_branch": "main",
+    "project_kind": "service",
+    "observed_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "source_plan_mode": "core-only",
+  "selected_profiles": [],
+  "assurance": {
+    "selected_level": "standard",
+    "minimum_required_level": "standard",
+    "classification_sufficient": true,
+    "agent_policy": "specialists-when-triggered",
+    "risk_signals": [
+      "production"
+    ],
+    "mutation_scope": [
+      "governance-documentation"
+    ],
+    "classification_evidence": [
+      "design example only: hypothetical target is represented as a production service",
+      "design example only: no High Assurance signal is asserted by this design fixture"
+    ],
+    "owner": "target-project"
+  },
+  "protected_resources": [
+    "PROJECT_RULES.md",
+    "docs/local-notes/README.md"
+  ],
+  "managed_paths": [
+    "docs/adopted-governance/core/"
+  ],
+  "pilot_write_paths": [
+    "docs/adopted-governance/pilot/PROJECT_RULES.md",
+    "docs/adopted-governance/pilot/TOOL_ENTRY_ADAPTERS.md",
+    "docs/adopted-governance/pilot/adaptation.json",
+    "docs/adopted-governance/pilot/assurance.json",
+    "docs/adopted-governance/pilot/README.md",
+    "docs/adopted-governance/pilot/provenance.json"
+  ],
+  "required_controls": [
+    "source-provenance-pin",
+    "project-inspection-evidence",
+    "protected-resource-review",
+    "managed-path-review",
+    "read-only-dry-run",
+    "focused-validation",
+    "broad-validation",
+    "explicit-diff-review",
+    "task-branch",
+    "draft-pr",
+    "human-approval",
+    "no-automatic-upgrade",
+    "pilot-before-installation",
+    "ci-validation",
+    "external-review",
+    "specialist-review-when-triggered"
+  ],
+  "required_artifacts": [
+    {
+      "role": "repository-rules",
+      "owner": "target-project",
+      "required": true,
+      "path_state": "unresolved-until-pilot",
+      "reason": "target path selection is deferred to a separately approved pilot"
+    },
+    {
+      "role": "tool-entry-adapters",
+      "owner": "target-project",
+      "required": true,
+      "path_state": "unresolved-until-pilot",
+      "reason": "target path selection is deferred to a separately approved pilot"
+    },
+    {
+      "role": "adaptation-record",
+      "owner": "target-project",
+      "required": true,
+      "path_state": "unresolved-until-pilot",
+      "reason": "target path selection is deferred to a separately approved pilot"
+    },
+    {
+      "role": "assurance-record",
+      "owner": "target-project",
+      "required": true,
+      "path_state": "unresolved-until-pilot",
+      "reason": "target path selection is deferred to a separately approved pilot"
+    },
+    {
+      "role": "validation-entrypoint",
+      "owner": "target-project",
+      "required": true,
+      "path_state": "unresolved-until-pilot",
+      "reason": "target path selection is deferred to a separately approved pilot"
+    },
+    {
+      "role": "provenance-record",
+      "owner": "target-project",
+      "required": true,
+      "path_state": "unresolved-until-pilot",
+      "reason": "target path selection is deferred to a separately approved pilot"
+    }
+  ],
+  "adoption_stages": [
+    {
+      "stage": "verify-source-plan",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "the supplied adaptation plan must be verified before any adoption stage proceeds"
+    },
+    {
+      "stage": "verify-assurance-classification",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "the supplied assurance classification must be verified before any adoption stage proceeds"
+    },
+    {
+      "stage": "review-protected-resources",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "protected resources declared by the source plan must be reviewed"
+    },
+    {
+      "stage": "review-managed-paths",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "managed paths declared by the source plan must be reviewed"
+    },
+    {
+      "stage": "prepare-task-branch",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "a dedicated task branch is required before any change"
+    },
+    {
+      "stage": "run-focused-validation",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "focused validation is required before broad validation"
+    },
+    {
+      "stage": "run-broad-validation",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "broad validation is required before review"
+    },
+    {
+      "stage": "perform-triggered-specialist-review",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "a specialist review is required when triggered at this assurance level"
+    },
+    {
+      "stage": "prepare-pilot",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "a separately approved pilot is required before installation"
+    },
+    {
+      "stage": "obtain-human-approval",
+      "required": true,
+      "status": "not-performed",
+      "execution_allowed": false,
+      "owner": "target-project",
+      "reason": "human approval is required before any change"
+    }
+  ],
+  "pilot_requirements": {
+    "status": "not-started",
+    "required_before_installation": true,
+    "separate_task_required": true,
+    "separate_approval_required": true,
+    "target_repository_selection_required": true,
+    "exact_observed_commit_required": true,
+    "write_scope_must_be_predeclared": true,
+    "diff_review_required": true,
+    "installer_allowed": false,
+    "target_mutation_allowed": false,
+    "rollback_evidence_required": false,
+    "production_verification_required": false
+  },
+  "conflicts": [],
+  "blocked": false,
+  "approval_requirements": {
+    "require_assurance_review": true,
+    "require_diff_review": true,
+    "require_task_branch": true,
+    "require_draft_pr": true,
+    "require_human_approval": true,
+    "require_pilot_approval": true
+  },
+  "target_access_performed": false,
+  "writes_performed": false,
+  "commands_executed": false,
+  "installation_performed": false
+}

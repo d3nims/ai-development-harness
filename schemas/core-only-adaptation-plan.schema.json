@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:core-only-adaptation-plan",
+  "title": "AI Development Harness Core-only Adaptation Dry-run Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?$"
+    },
+    "safe_repo_relative_path": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.\\.?(/|$))(?!.*/\\.\\.?(/|$))[^\\x00]+$"
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "mode",
+    "operation",
+    "read_only",
+    "source",
+    "harness_source",
+    "target_project",
+    "inspection_evidence",
+    "selected_profiles",
+    "preferences",
+    "ownership",
+    "protected_resources",
+    "managed_paths",
+    "pilot_write_paths",
+    "planned_actions",
+    "conflicts",
+    "blocked",
+    "approval_requirements",
+    "upgrade_policy",
+    "writes_performed"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "core-only"
+    },
+    "operation": {
+      "const": "dry-run"
+    },
+    "read_only": {
+      "const": true
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adaptation_manifest_sha256", "inspection_snapshot_sha256"],
+      "properties": {
+        "adaptation_manifest_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "inspection_snapshot_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        }
+      }
+    },
+    "harness_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "version", "commit"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "version": {
+          "$ref": "#/$defs/manifest_version"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "target_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "default_branch", "project_kind", "observed_commit"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_kind": {
+          "enum": [
+            "documentation",
+            "service",
+            "library",
+            "application",
+            "monorepo",
+            "other"
+          ]
+        },
+        "observed_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "inspection_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "selected_profiles": {
+      "const": []
+    },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt_body_language",
+        "agent_report_language",
+        "commit_message_language",
+        "pr_title_language",
+        "shell_environment"
+      ],
+      "properties": {
+        "prompt_body_language": { "type": "string", "minLength": 1 },
+        "agent_report_language": { "type": "string", "minLength": 1 },
+        "commit_message_language": { "type": "string", "minLength": 1 },
+        "pr_title_language": { "type": "string", "minLength": 1 },
+        "shell_environment": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["configuration_owner", "rendered_files_owner"],
+      "properties": {
+        "configuration_owner": { "const": "target-project" },
+        "rendered_files_owner": { "const": "target-project" }
+      }
+    },
+    "protected_resources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/safe_repo_relative_path"
+      }
+    },
+    "managed_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/safe_repo_relative_path"
+      }
+    },
+    "pilot_write_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"allOf": [{"$ref": "#/$defs/safe_repo_relative_path"}, {"not": {"pattern": "/$"}}]}
+    },
+    "planned_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "action", "owner", "reason"],
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/safe_repo_relative_path"
+          },
+          "action": {
+            "const": "create-managed-path"
+          },
+          "owner": {
+            "const": "target-project"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["managed_path", "observed_path", "reason"],
+        "properties": {
+          "managed_path": {
+            "$ref": "#/$defs/safe_repo_relative_path"
+          },
+          "observed_path": {
+            "$ref": "#/$defs/safe_repo_relative_path"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "approval_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "require_diff_review",
+        "require_task_branch",
+        "require_draft_pr",
+        "require_human_approval"
+      ],
+      "properties": {
+        "require_diff_review": { "const": true },
+        "require_task_branch": { "const": true },
+        "require_draft_pr": { "const": true },
+        "require_human_approval": { "const": true }
+      }
+    },
+    "upgrade_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automatic",
+        "require_dry_run",
+        "require_diff_review",
+        "require_task_branch",
+        "require_draft_pr"
+      ],
+      "properties": {
+        "automatic": { "const": false },
+        "require_dry_run": { "const": true },
+        "require_diff_review": { "const": true },
+        "require_task_branch": { "const": true },
+        "require_draft_pr": { "const": true }
+      }
+    },
+    "writes_performed": {
+      "const": false
+    },
+    "refresh_baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["installation_report_sha256", "previous_harness_source", "artifact_count", "retained_target_paths", "added_target_paths"],
+      "properties": {
+        "installation_report_sha256": { "$ref": "#/$defs/sha256_digest" },
+        "previous_harness_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "version", "commit"],
+          "properties": {
+            "repository": { "type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$" },
+            "version": { "$ref": "#/$defs/manifest_version" },
+            "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+          }
+        },
+        "artifact_count": {
+          "description": "Number of retained artifacts. Positivity is enforced in code (plan_target_project_bootstrap_adoption rejects a count below 1, and the core planner derives it from a non-empty retained set) rather than with a 'minimum' keyword, because the installer's bounded schema evaluator refuses any keyword it cannot evaluate, and a schema it cannot evaluate is a schema it cannot enforce at all.",
+          "type": "integer"
+        },
+        "retained_target_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/safe_repo_relative_path" }
+        },
+        "added_target_paths": {
+          "description": "Target paths this refresh plans as newly rendered by this harness version and absent from the retained set. Empty unless artifact-set growth was explicitly permitted. Declared rather than inferred so a consumer can check the claim against its own arithmetic and against what it independently renders.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/safe_repo_relative_path" }
+        }
+      }
+    }
+  }
+}

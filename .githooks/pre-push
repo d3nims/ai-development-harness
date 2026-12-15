@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# Opt-in local pre-push guard.
+#
+# This hook is NOT active merely because this file exists in the repository.
+# It only runs after a maintainer explicitly configures:
+#
+#   git config core.hooksPath .githooks
+#
+# This hook does not replace task prompts, human approval, server-side branch
+# protection, Draft review, Ready approval, or merge approval. It is local
+# defense-in-depth only. See core/DELIVERY.md for the owning policy.
+set -euo pipefail
+
+remote_name="${1:-}"
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "${repo_root}"
+
+zero_sha="0000000000000000000000000000000000000000"
+
+# --- Resolve the configured validation script ---------------------------
+
+validation_script="$(git config --get harness.validationScript || true)"
+if [ -z "${validation_script}" ]; then
+  validation_script="scripts/check_harness.sh"
+fi
+
+case "${validation_script}" in
+  /*)
+    echo "pre-push: rejected — validation script must be repository-relative, not absolute: ${validation_script}" >&2
+    exit 1
+    ;;
+  [A-Za-z]:\\* | [A-Za-z]:/*)
+    echo "pre-push: rejected — validation script must not be a Windows-style absolute path: ${validation_script}" >&2
+    exit 1
+    ;;
+esac
+
+# Reject '..' as an actual path component (not merely a substring match),
+# so a legitimate filename that happens to contain ".." is not misclassified.
+_vs_has_traversal=0
+IFS='/' read -ra _vs_parts <<< "${validation_script}"
+for _vs_part in "${_vs_parts[@]}"; do
+  if [ "${_vs_part}" = ".." ]; then
+    _vs_has_traversal=1
+    break
+  fi
+done
+if [ "${_vs_has_traversal}" -eq 1 ]; then
+  echo "pre-push: rejected — validation script path must not contain a '..' path component: ${validation_script}" >&2
+  exit 1
+fi
+
+validation_script_abs="${repo_root}/${validation_script}"
+
+# Canonical containment: resolve symlinks and '..' and require the final
+# real path to remain strictly inside the resolved repository root. This
+# catches a repository-internal symlink that points outside the repository,
+# which a purely string-based check cannot.
+repo_root_canonical="$(realpath -e "${repo_root}")"
+if ! validation_script_canonical="$(realpath -e "${validation_script_abs}" 2>/dev/null)"; then
+  echo "pre-push: rejected — validation script does not resolve to a real path: ${validation_script}" >&2
+  exit 1
+fi
+
+case "${validation_script_canonical}" in
+  "${repo_root_canonical}"/*) ;;
+  *)
+    echo "pre-push: rejected — validation script resolves outside the repository: ${validation_script}" >&2
+    exit 1
+    ;;
+esac
+
+if [ ! -f "${validation_script_canonical}" ] || [ ! -x "${validation_script_canonical}" ]; then
+  echo "pre-push: rejected — validation script is missing or not executable: ${validation_script}" >&2
+  exit 1
+fi
+
+# --- Resolve protected branches ------------------------------------------
+
+protected_refs=()
+while IFS= read -r configured; do
+  if [ -z "${configured}" ]; then
+    continue
+  fi
+  case "${configured}" in
+    refs/heads/*)
+      candidate_short="${configured#refs/heads/}"
+      candidate_ref="${configured}"
+      ;;
+    refs/*)
+      echo "pre-push: rejected — harness.protectedBranch must be a short branch name or refs/heads/*, not: ${configured}" >&2
+      exit 1
+      ;;
+    *)
+      candidate_short="${configured}"
+      candidate_ref="refs/heads/${configured}"
+      ;;
+  esac
+  if ! git check-ref-format --branch "${candidate_short}" >/dev/null 2>&1; then
+    echo "pre-push: rejected — invalid configured protected branch name: ${configured}" >&2
+    exit 1
+  fi
+  protected_refs+=("${candidate_ref}")
+done < <(git config --get-all harness.protectedBranch || true)
+
+if [ "${#protected_refs[@]}" -eq 0 ]; then
+  default_branch=""
+  if [ -n "${remote_name}" ]; then
+    default_ref="$(git symbolic-ref -q "refs/remotes/${remote_name}/HEAD" 2>/dev/null || true)"
+    if [ -n "${default_ref}" ]; then
+      default_branch="${default_ref#refs/remotes/${remote_name}/}"
+    fi
+  fi
+  if [ -z "${default_branch}" ]; then
+    default_branch="main"
+  fi
+  protected_refs=("refs/heads/${default_branch}")
+fi
+
+is_protected_ref() {
+  local ref="$1"
+  local candidate
+  for candidate in "${protected_refs[@]}"; do
+    if [ "${ref}" = "${candidate}" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+# --- Read all ref updates from stdin exactly once ------------------------
+
+updates=()
+while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
+  if [ -z "${local_ref:-}" ]; then
+    continue
+  fi
+  updates+=("${local_ref}|${local_sha}|${remote_ref}|${remote_sha}")
+done
+
+if [ "${#updates[@]}" -eq 0 ]; then
+  exit 0
+fi
+
+blocked=0
+
+for entry in "${updates[@]}"; do
+  IFS='|' read -r local_ref local_sha remote_ref remote_sha <<< "${entry}"
+
+  is_delete=0
+  if [ "${local_sha}" = "${zero_sha}" ]; then
+    is_delete=1
+  fi
+
+  is_tag=0
+  case "${remote_ref}" in
+    refs/heads/*) : ;;
+    refs/tags/*) is_tag=1 ;;
+    *)
+      echo "pre-push: rejected — unsupported ref namespace (only refs/heads/* and refs/tags/* are allowed): ${remote_ref}" >&2
+      blocked=1
+      continue
+      ;;
+  esac
+
+  if is_protected_ref "${remote_ref}"; then
+    if [ "${is_delete}" -eq 1 ]; then
+      echo "pre-push: rejected — a protected branch cannot be deleted: ${remote_ref}" >&2
+    else
+      echo "pre-push: rejected — direct push to a protected branch is not allowed: ${remote_ref}" >&2
+    fi
+    blocked=1
+    continue
+  fi
+
+  if [ "${is_tag}" -eq 1 ]; then
+    if [ "${HARNESS_ALLOW_TAG_PUSH:-0}" != "1" ]; then
+      echo "pre-push: rejected — tag operations are blocked by default (set HARNESS_ALLOW_TAG_PUSH=1 as a one-process acknowledgment): ${remote_ref}" >&2
+      blocked=1
+    fi
+    continue
+  fi
+
+  if [ "${is_delete}" -eq 1 ]; then
+    if [ "${HARNESS_ALLOW_BRANCH_DELETE:-0}" != "1" ]; then
+      echo "pre-push: rejected — branch deletion is blocked by default (set HARNESS_ALLOW_BRANCH_DELETE=1 as a one-process acknowledgment): ${remote_ref}" >&2
+      blocked=1
+    fi
+    continue
+  fi
+
+  if [ "${remote_sha}" != "${zero_sha}" ]; then
+    if ! git merge-base --is-ancestor "${remote_sha}" "${local_sha}" 2>/dev/null; then
+      echo "pre-push: rejected — non-fast-forward update, or ancestry could not be verified (failing closed): ${remote_ref}" >&2
+      blocked=1
+    fi
+    continue
+  fi
+
+  # Ordinary fast-forward creation of a new ref: allowed pending validation.
+done
+
+if [ "${blocked}" -eq 1 ]; then
+  exit 1
+fi
+
+echo "pre-push: running configured validation script: ${validation_script}"
+"${validation_script_canonical}"
+
+echo "pre-push: validation passed. This hook is local defense-in-depth only and"
+echo "pre-push: does not replace task prompts, human approval, server-side"
+echo "pre-push: branch protection, Draft review, Ready approval, or merge approval."
+
+exit 0

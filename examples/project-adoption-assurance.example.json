@@ -1,0 +1,38 @@
+{
+  "$schema": "../schemas/project-adoption-assurance.schema.json",
+  "schema_version": 2,
+  "mode": "project-adoption-assurance",
+  "source": {
+    "adaptation_plan_sha256": "ad91bb1f7c390dc8c7874bb33a521a4452471186419ea62b9c177b5fa2eb7341"
+  },
+  "target_project": {
+    "repository": "example/core-only-target-project",
+    "default_branch": "main",
+    "project_kind": "service",
+    "observed_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "selected_level": "standard",
+  "risk_signals": [
+    "production"
+  ],
+  "mutation_scope": [
+    "governance-documentation"
+  ],
+  "classification_evidence": [
+    "design example only: hypothetical target is represented as a production service",
+    "design example only: no High Assurance signal is asserted by this design fixture"
+  ],
+  "owner": "target-project",
+  "downgrade_policy": {
+    "automatic": false,
+    "allow_below_computed_minimum": false,
+    "require_human_reclassification": true
+  },
+  "pilot_policy": {
+    "required_before_installation": true,
+    "separate_task_required": true,
+    "separate_approval_required": true,
+    "target_mutation_allowed": false,
+    "installer_allowed": false
+  }
+}

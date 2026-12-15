@@ -1,0 +1,19 @@
+{
+  "$schema": "../schemas/target-project-inspection.schema.json",
+  "schema_version": 1,
+  "target_project": {
+    "repository": "example/core-only-target-project",
+    "default_branch": "main",
+    "project_kind": "service",
+    "observed_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "inspection_evidence": [
+    "design example only: hypothetical target repository is a private GitHub repository",
+    "design example only: hypothetical target repository has no recognized language-specific manifest file"
+  ],
+  "observed_paths": [
+    "PROJECT_RULES.md",
+    "README.md",
+    "src/main.py"
+  ]
+}

@@ -1,0 +1,38 @@
+# Policy Ownership and Provenance
+
+규칙이 충돌하거나, {{TARGET_REPOSITORY}} 저장소에 설치된 harness의 출처와
+갱신 방법을 확인할 때 읽습니다.
+
+## Precedence
+
+1. `PROJECT_RULES.md` — 항상 지킬 규칙과 문서 색인
+2. tool entry adapter (`AGENTS.md` 또는 `CLAUDE.md`)
+3. 각 상황의 flat `.ai-harness-*.md` 문서
+4. 승인된 task-specific prompt
+5. informational documentation
+
+낮은 계층은 높은 계층을 약화하거나 우회할 수 없습니다. task prompt는 더 좁은
+경계를 추가할 수만 있습니다. 하나의 규칙은 한 문서에만 쓰고 다른 문서는 그
+문서를 link합니다. 어느 문서가 무엇을 소유하는지는 `PROJECT_RULES.md`의 표가
+정합니다. 충돌이 풀리지 않으면 멈추고 사용자 결정을 요청합니다.
+
+## Installation Provenance
+
+이 harness는 아래 generic source에서 Core-only 범위로 설치되었습니다.
+
+- Harness repository: {{HARNESS_REPOSITORY}}
+- Harness version: {{HARNESS_VERSION}}
+- Harness commit: {{HARNESS_COMMIT}}
+
+설치 시점의 입력 문서 digest와 설치된 artifact 목록은
+[installation record](.ai-harness-installation.json),
+[adaptation record](.ai-harness-adaptation.json),
+[provenance record](.ai-harness-provenance.json)에 있습니다.
+
+## Ownership Boundary
+
+설치된 모든 파일은 이 target project가 소유합니다. generic harness가 갱신되어도
+이 저장소는 자동으로 다시 쓰이거나 동기화되지 않으며, 자동 upgrade는 없습니다.
+update, repair, synchronization, uninstall은 사람이 별도로 승인하고 harness
+쪽 명령으로 실행할 때만 일어납니다. 설치 자체는 배포, commit, push, PR 생성,
+runtime 검증을 하지 않았습니다.

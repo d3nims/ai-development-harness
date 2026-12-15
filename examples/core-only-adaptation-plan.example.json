@@ -1,0 +1,77 @@
+{
+  "$schema": "../schemas/core-only-adaptation-plan.schema.json",
+  "schema_version": 1,
+  "mode": "core-only",
+  "operation": "dry-run",
+  "read_only": true,
+  "source": {
+    "adaptation_manifest_sha256": "78a0a6f02390fe5dde127a34544a9df827eb72ffd6e9fd0913aa78a0d184265d",
+    "inspection_snapshot_sha256": "870d547899a5eac4547d3ec6a0ff1404b335b6676291e99e2d57b026151b81cb"
+  },
+  "harness_source": {
+    "repository": "example/harness-repository",
+    "version": "0.1.0-dev.4",
+    "commit": "abcdef0123456789abcdef0123456789abcdef01"
+  },
+  "target_project": {
+    "repository": "example/core-only-target-project",
+    "default_branch": "main",
+    "project_kind": "service",
+    "observed_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "inspection_evidence": [
+    "design example only: hypothetical target repository is a private GitHub repository",
+    "design example only: hypothetical target repository has no recognized language-specific manifest file"
+  ],
+  "selected_profiles": [],
+  "preferences": {
+    "prompt_body_language": "English",
+    "agent_report_language": "Korean",
+    "commit_message_language": "Korean",
+    "pr_title_language": "Korean",
+    "shell_environment": "WSL/Linux bash"
+  },
+  "ownership": {
+    "configuration_owner": "target-project",
+    "rendered_files_owner": "target-project"
+  },
+  "protected_resources": [
+    "PROJECT_RULES.md",
+    "docs/local-notes/README.md"
+  ],
+  "managed_paths": [
+    "docs/adopted-governance/core/"
+  ],
+  "pilot_write_paths": [
+    "docs/adopted-governance/pilot/PROJECT_RULES.md",
+    "docs/adopted-governance/pilot/TOOL_ENTRY_ADAPTERS.md",
+    "docs/adopted-governance/pilot/adaptation.json",
+    "docs/adopted-governance/pilot/assurance.json",
+    "docs/adopted-governance/pilot/README.md",
+    "docs/adopted-governance/pilot/provenance.json"
+  ],
+  "planned_actions": [
+    {
+      "path": "docs/adopted-governance/core/",
+      "action": "create-managed-path",
+      "owner": "target-project",
+      "reason": "managed path is absent from the inspected snapshot"
+    }
+  ],
+  "conflicts": [],
+  "blocked": false,
+  "approval_requirements": {
+    "require_diff_review": true,
+    "require_task_branch": true,
+    "require_draft_pr": true,
+    "require_human_approval": true
+  },
+  "upgrade_policy": {
+    "automatic": false,
+    "require_dry_run": true,
+    "require_diff_review": true,
+    "require_task_branch": true,
+    "require_draft_pr": true
+  },
+  "writes_performed": false
+}

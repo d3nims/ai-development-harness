@@ -1,0 +1,20 @@
+# Security Boundaries
+
+secret·credential·외부 시스템·production·protected path를 다룰 때 읽습니다.
+항상 지킬 비밀정보·외부 효과·사용자 승인 규칙은
+[PROJECT_RULES.md](PROJECT_RULES.md)에 있으며 여기서 반복하지 않습니다.
+
+## 세부 기준
+
+- log와 보고에는 작업에 필요한 사실만 적고, 값이 필요하면 존재 여부나 마스킹된
+  형태만 적습니다.
+- credential·인증 설정, repository setting, branch protection은 읽기 확인만
+  하고 바꾸지 않습니다. 바꿔야 하면 정확한 변경 내용을 사용자에게 요청합니다.
+- destructive cleanup이 필요해 보이면 먼저 되돌릴 수 있는 대안을 찾고, 없으면
+  대상과 영향을 적어 승인을 요청합니다.
+
+## Local Declaration
+
+이 저장소의 protected path, external integration, production boundary,
+service operation, retention rule은 이 절 아래에 이 저장소가 직접 추가합니다.
+설치 시점에는 어떤 값도 추정되지 않았습니다.

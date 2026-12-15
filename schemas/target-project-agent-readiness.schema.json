@@ -1,0 +1,826 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:target-project-agent-readiness",
+  "title": "AI Development Harness Target-project Direct-agent Readiness (read-only, deterministic)",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "check_result": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "mode",
+    "operation",
+    "target_root",
+    "checks",
+    "claude_ready",
+    "codex_ready",
+    "result",
+    "diagnostics",
+    "read_only",
+    "target_access_performed",
+    "writes_performed"
+  ],
+  "properties": {
+    "$schema": {
+      "enum": [
+        "../schemas/target-project-agent-readiness.schema.json",
+        ".ai-harness-target-project-agent-readiness.schema.json"
+      ]
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "target-project-agent-readiness"
+    },
+    "operation": {
+      "const": "read-only"
+    },
+    "target_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_is_git_repository",
+        "claude_entry_present",
+        "codex_entry_present",
+        "agent_entry_points_present",
+        "authoritative_rule_entry_present",
+        "claude_rule_entry_referenced",
+        "codex_rule_entry_referenced",
+        "rule_entry_referenced_by_entry_points",
+        "safety_boundaries_declared",
+        "focused_validation_declared",
+        "broad_validation_declared",
+        "high_risk_approval_declared",
+        "no_unresolved_placeholders",
+        "no_contradictory_authority",
+        "no_root_escaping_symlinks"
+      ],
+      "properties": {
+        "target_is_git_repository": {
+          "$ref": "#/$defs/check_result"
+        },
+        "claude_entry_present": {
+          "$ref": "#/$defs/check_result"
+        },
+        "codex_entry_present": {
+          "$ref": "#/$defs/check_result"
+        },
+        "agent_entry_points_present": {
+          "$ref": "#/$defs/check_result"
+        },
+        "authoritative_rule_entry_present": {
+          "$ref": "#/$defs/check_result"
+        },
+        "claude_rule_entry_referenced": {
+          "$ref": "#/$defs/check_result"
+        },
+        "codex_rule_entry_referenced": {
+          "$ref": "#/$defs/check_result"
+        },
+        "rule_entry_referenced_by_entry_points": {
+          "$ref": "#/$defs/check_result"
+        },
+        "safety_boundaries_declared": {
+          "$ref": "#/$defs/check_result"
+        },
+        "focused_validation_declared": {
+          "$ref": "#/$defs/check_result"
+        },
+        "broad_validation_declared": {
+          "$ref": "#/$defs/check_result"
+        },
+        "high_risk_approval_declared": {
+          "$ref": "#/$defs/check_result"
+        },
+        "no_unresolved_placeholders": {
+          "$ref": "#/$defs/check_result"
+        },
+        "no_contradictory_authority": {
+          "$ref": "#/$defs/check_result"
+        },
+        "no_root_escaping_symlinks": {
+          "$ref": "#/$defs/check_result"
+        }
+      }
+    },
+    "claude_ready": {
+      "type": "boolean"
+    },
+    "codex_ready": {
+      "type": "boolean"
+    },
+    "result": {
+      "enum": [
+        "READY",
+        "NOT_READY"
+      ]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "read_only": {
+      "const": true
+    },
+    "target_access_performed": {
+      "const": true
+    },
+    "writes_performed": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "READY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "maxItems": 0
+          },
+          "checks": {
+            "properties": {
+              "target_is_git_repository": {
+                "const": true
+              },
+              "agent_entry_points_present": {
+                "const": true
+              },
+              "authoritative_rule_entry_present": {
+                "const": true
+              },
+              "rule_entry_referenced_by_entry_points": {
+                "const": true
+              },
+              "safety_boundaries_declared": {
+                "const": true
+              },
+              "focused_validation_declared": {
+                "const": true
+              },
+              "broad_validation_declared": {
+                "const": true
+              },
+              "high_risk_approval_declared": {
+                "const": true
+              },
+              "no_unresolved_placeholders": {
+                "const": true
+              },
+              "no_contradictory_authority": {
+                "const": true
+              },
+              "no_root_escaping_symlinks": {
+                "const": true
+              }
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "properties": {
+              "claude_ready": {
+                "const": true
+              }
+            }
+          },
+          {
+            "properties": {
+              "codex_ready": {
+                "const": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "NOT_READY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claude_ready": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "maxItems": 0
+          },
+          "checks": {
+            "properties": {
+              "claude_entry_present": {
+                "const": true
+              },
+              "claude_rule_entry_referenced": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "codex_ready": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "maxItems": 0
+          },
+          "checks": {
+            "properties": {
+              "codex_entry_present": {
+                "const": true
+              },
+              "codex_rule_entry_referenced": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "claude_entry_present": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "claude_ready": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "codex_entry_present": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "codex_ready": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "READY"
+          },
+          "checks": {
+            "properties": {
+              "claude_entry_present": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "claude_ready": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "READY"
+          },
+          "checks": {
+            "properties": {
+              "codex_entry_present": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "codex_ready": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "claude_entry_present": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "agent_entry_points_present": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "codex_entry_present": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "agent_entry_points_present": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "agent_entry_points_present": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "claude_entry_present": {
+                "const": false
+              },
+              "codex_entry_present": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "agent_entry_points_present": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "claude_entry_present": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "codex_entry_present": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "claude_entry_present": {
+                "const": true
+              },
+              "claude_rule_entry_referenced": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "rule_entry_referenced_by_entry_points": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "codex_entry_present": {
+                "const": true
+              },
+              "codex_rule_entry_referenced": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "rule_entry_referenced_by_entry_points": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "agent_entry_points_present": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "rule_entry_referenced_by_entry_points": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "claude_entry_present": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "claude_rule_entry_referenced": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "codex_entry_present": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "codex_rule_entry_referenced": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "agent_entry_points_present": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "anyOf": [
+              {
+                "properties": {
+                  "checks": {
+                    "properties": {
+                      "claude_entry_present": {
+                        "const": false
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "checks": {
+                    "properties": {
+                      "claude_rule_entry_referenced": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "properties": {
+                  "checks": {
+                    "properties": {
+                      "codex_entry_present": {
+                        "const": false
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "checks": {
+                    "properties": {
+                      "codex_rule_entry_referenced": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "rule_entry_referenced_by_entry_points": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "target_is_git_repository": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "agent_entry_points_present": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "authoritative_rule_entry_present": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "rule_entry_referenced_by_entry_points": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "safety_boundaries_declared": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "focused_validation_declared": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "broad_validation_declared": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "high_risk_approval_declared": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "no_unresolved_placeholders": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "no_contradictory_authority": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "checks": {
+                "properties": {
+                  "no_root_escaping_symlinks": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "const": "READY"
+          },
+          "diagnostics": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

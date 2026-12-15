@@ -1,0 +1,149 @@
+{
+  "$schema": "../schemas/target-project-pilot-evaluation.schema.json",
+  "schema_version": 2,
+  "mode": "target-project-pilot-evaluation",
+  "operation": "read-only",
+  "source": {
+    "bootstrap_adoption_plan_sha256": "3c0c71604c9fc43efefb9882bbcdad9b65ba134ecbe59cce67e9292afc828f28",
+    "pilot_record_sha256": "9ac18c26739cda343447c0ef655cde5dad421b31b8b29c0be1301c4d484a2bb5"
+  },
+  "target_project": {
+    "repository": "example/core-only-target-project",
+    "default_branch": "main",
+    "project_kind": "service",
+    "observed_commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "pilot_id": "core-only-standard-pilot-001",
+  "assurance": {
+    "selected_level": "standard",
+    "minimum_required_level": "standard",
+    "classification_sufficient": true
+  },
+  "pilot_claims": {
+    "task_branch": "agent/example-core-only-standard-pilot",
+    "base_commit": "0123456789abcdef0123456789abcdef01234567",
+    "result_commit": "9654d53a800468ddf31074a52ee98e47dbbfb725",
+    "pilot_writes_performed": true,
+    "installation_performed": false,
+    "deployment_performed": false,
+    "production_access_performed": false
+  },
+  "artifact_evaluation": {
+    "required_roles": [
+      "repository-rules",
+      "tool-entry-adapters",
+      "adaptation-record",
+      "assurance-record",
+      "validation-entrypoint",
+      "provenance-record"
+    ],
+    "observed_roles": [
+      "repository-rules",
+      "tool-entry-adapters",
+      "adaptation-record",
+      "assurance-record",
+      "validation-entrypoint",
+      "provenance-record"
+    ],
+    "selected_paths": [
+      {
+        "role": "repository-rules",
+        "target_path": "docs/adopted-governance/pilot/PROJECT_RULES.md",
+        "content_sha256": "a5579c28a237f1af47c47d660e7aa1b130bcf45266faf890d5a721e616ac5ea9",
+        "status": "observed"
+      },
+      {
+        "role": "tool-entry-adapters",
+        "target_path": "docs/adopted-governance/pilot/TOOL_ENTRY_ADAPTERS.md",
+        "content_sha256": "eb7fdf2ca8be195790fa0ac953a2b3c890868b575dd864d83aa1efe3423d8cee",
+        "status": "observed"
+      },
+      {
+        "role": "adaptation-record",
+        "target_path": "docs/adopted-governance/pilot/adaptation.json",
+        "content_sha256": "27731409f0260cefaac69640dcc7fc0f963f23d1c2aebc70e4063d0d7393564c",
+        "status": "observed"
+      },
+      {
+        "role": "assurance-record",
+        "target_path": "docs/adopted-governance/pilot/assurance.json",
+        "content_sha256": "eebfdf810ba7c09b064d725440ba76a7b134ac5348fdb0ae27973b41f4d134b8",
+        "status": "observed"
+      },
+      {
+        "role": "validation-entrypoint",
+        "target_path": "docs/adopted-governance/pilot/README.md",
+        "content_sha256": "7fb134ed971b8a8083e5bfa7f4bb3aa7d301cfab45cbf661445978a9d21512b0",
+        "status": "observed"
+      },
+      {
+        "role": "provenance-record",
+        "target_path": "docs/adopted-governance/pilot/provenance.json",
+        "content_sha256": "017cc7f2446ccaf0e8e1933705f7bdfff306ef5be04cedc9078ebf1b3b3d74ce",
+        "status": "observed"
+      }
+    ],
+    "complete": true
+  },
+  "stage_evaluation": {
+    "required_stages": [
+      "verify-source-plan",
+      "verify-assurance-classification",
+      "review-protected-resources",
+      "review-managed-paths",
+      "prepare-task-branch",
+      "run-focused-validation",
+      "run-broad-validation",
+      "perform-triggered-specialist-review",
+      "prepare-pilot",
+      "obtain-human-approval"
+    ],
+    "reported_stages": [
+      "verify-source-plan",
+      "verify-assurance-classification",
+      "review-protected-resources",
+      "review-managed-paths",
+      "prepare-task-branch",
+      "run-focused-validation",
+      "run-broad-validation",
+      "perform-triggered-specialist-review",
+      "prepare-pilot",
+      "obtain-human-approval"
+    ],
+    "passed_stages": [
+      "verify-source-plan",
+      "verify-assurance-classification",
+      "review-protected-resources",
+      "review-managed-paths",
+      "prepare-task-branch",
+      "run-focused-validation",
+      "run-broad-validation",
+      "perform-triggered-specialist-review",
+      "prepare-pilot",
+      "obtain-human-approval"
+    ],
+    "complete": true
+  },
+  "review_evaluation": {
+    "diff_review_approved": true,
+    "human_approval_approved": true,
+    "rollback_evidence_satisfied": true,
+    "production_verification_satisfied": true
+  },
+  "conflicts": [],
+  "blocked": false,
+  "decision": "accepted",
+  "installer_eligibility": "eligible-for-separate-installer-task",
+  "evidence_scope": {
+    "source": "supplied-pilot-record",
+    "independently_observed": false,
+    "target_state_verified": false,
+    "git_state_verified": false,
+    "production_runtime_verified": false
+  },
+  "target_access_performed": false,
+  "writes_performed": false,
+  "commands_executed": false,
+  "installation_performed": false,
+  "owner": "target-project"
+}

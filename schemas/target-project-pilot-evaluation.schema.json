@@ -1,0 +1,1148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:target-project-pilot-evaluation",
+  "title": "AI Development Harness Target-project Pilot Evaluation (read-only, deterministic)",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?$"
+    },
+    "harness_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "version",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "version": {
+          "$ref": "#/$defs/manifest_version"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit_sha"
+        }
+      }
+    },
+    "task_branch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "not": {
+        "enum": ["@", "HEAD"]
+      },
+      "pattern": "^(?!@$)(?!-)(?!/)(?!.*\\/$)(?!.*\\.$)(?!.*\\/\\/)(?!.*\\.\\.)(?!.*@\\{)(?!.*(?:^|\\/)\\.)(?!.*(?:^|\\/)[^\\/]*\\.lock(?:\\/|$))[^\\x00-\\x20\\x7f\\ufeff~^:?*\\[\\\\]+$"
+    },
+    "artifact_role": {
+      "enum": [
+        "adaptation-record",
+        "assurance-record",
+        "ci-validation-definition",
+        "external-review-record",
+        "independent-validation-record",
+        "migration-plan",
+        "production-verification-record",
+        "provenance-record",
+        "repository-rules",
+        "rollback-plan",
+        "security-privacy-review-record",
+        "tool-entry-adapters",
+        "validation-entrypoint"
+      ]
+    },
+    "stage_id": {
+      "enum": [
+        "obtain-human-approval",
+        "perform-external-review",
+        "perform-independent-validation-review",
+        "perform-production-readiness-review",
+        "perform-production-runtime-verification",
+        "perform-security-privacy-review",
+        "perform-triggered-specialist-review",
+        "prepare-draft-pr",
+        "prepare-pilot",
+        "prepare-task-branch",
+        "review-managed-paths",
+        "review-migration-plan",
+        "review-protected-resources",
+        "review-rollback-plan",
+        "run-broad-validation",
+        "run-ci-validation",
+        "run-focused-validation",
+        "verify-assurance-classification",
+        "verify-source-plan"
+      ]
+    },
+    "evidence_item": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^(?!(?:sudo|rm|curl|wget|bash|sh|python3|python|node|npm|npx|yarn|pnpm|git|make|docker|kubectl|powershell|pwsh)\\b)(?!\\./)(?!.*cmd\\.exe)(?!.*[;|]\\s*\\S)(?!.*&&\\s*\\S)(?!.*`)(?!.*\\$\\()(?!.*[\\x00-\\x1F\\uFEFF])(?!.*(?:(?:[sS][eE][cC][rR][eE][tT]|[tT][oO][kK][eE][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[pP][aA][sS][sS][wW][dD]|[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL]|(?:[aA][pP][iI][_-]?[kK][eE][yY]|[aA][pP][iI]\\s[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][_-]?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS][_-]?[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE]\\s[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\s[kK][eE][yY]))|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]+|[bB][eE][aA][rR][eE][rR]\\s+[A-Za-z0-9._-]{10,}|\\b(?:[sS][eE][cC][rR][eE][tT]|[tT][oO][kK][eE][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[pP][aA][sS][sS][wW][dD]|[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL]|(?:[aA][pP][iI][_-]?[kK][eE][yY]|[aA][pP][iI]\\s[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][_-]?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS][_-]?[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE]\\s[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\s[kK][eE][yY]))\\b\\s*[:=]\\s*\\S+|(command|shell_cmd|exec|script_body)\\s*[:=]))\\S(?:.*\\S)?$"
+    },
+    "pilot_id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "safe_repo_relative_file_path": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.\\.?(/|$))(?!.*/\\.\\.?(/|$))[^\\x00-\\x1f\\ufeff]+(?<!/)$"
+    },
+    "safe_repo_relative_path": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.\\.?(/|$))(?!.*/\\.\\.?(/|$))[^\\x00-\\x1f\\ufeff]+$"
+    },
+    "conflict_subject": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\ufeff]+$"
+    },
+    "target_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "default_branch",
+        "project_kind",
+        "observed_commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_kind": {
+          "enum": [
+            "documentation",
+            "service",
+            "library",
+            "application",
+            "monorepo",
+            "other"
+          ]
+        },
+        "observed_commit": {
+          "$ref": "#/$defs/commit_sha"
+        }
+      }
+    },
+    "selected_path_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "target_path",
+        "content_sha256",
+        "status"
+      ],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/artifact_role"
+        },
+        "target_path": {
+          "$ref": "#/$defs/safe_repo_relative_file_path"
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "failed"
+          ]
+        }
+      }
+    },
+    "conflict_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "source",
+        "subject",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "source-bootstrap-plan-blocked",
+            "artifact-role-missing",
+            "artifact-role-extra",
+            "artifact-path-outside-managed-scope",
+            "artifact-path-protected-overlap",
+            "artifact-path-overlap",
+            "artifact-observation-failed",
+            "stage-missing",
+            "stage-extra",
+            "stage-order-mismatch",
+            "stage-not-passed",
+            "diff-review-not-approved",
+            "human-approval-not-approved",
+            "rollback-evidence-missing",
+            "production-verification-missing"
+          ]
+        },
+        "source": {
+          "enum": [
+            "bootstrap-plan",
+            "pilot-record"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/conflict_subject"
+        },
+        "reason": {
+          "$ref": "#/$defs/evidence_item"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source-bootstrap-plan-blocked"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "bootstrap-plan"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "code": {
+                  "const": "source-bootstrap-plan-blocked"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "pilot-record"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source-bootstrap-plan-blocked"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/safe_repo_relative_path"
+                  },
+                  {
+                    "enum": [
+                      "lite",
+                      "standard",
+                      "high-assurance"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "artifact-role-missing",
+                  "artifact-role-extra"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/artifact_role"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "artifact-path-outside-managed-scope",
+                  "artifact-path-protected-overlap",
+                  "artifact-path-overlap",
+                  "artifact-observation-failed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/safe_repo_relative_file_path"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "stage-missing",
+                  "stage-extra",
+                  "stage-not-passed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/stage_id"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "stage-order-mismatch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/stage_id"
+                  },
+                  {
+                    "const": "unknown"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "diff-review-not-approved"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "const": "diff_review"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "human-approval-not-approved"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "const": "human_approval"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "rollback-evidence-missing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "const": "rollback_evidence"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "production-verification-missing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "const": "production_verification"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "mode",
+    "operation",
+    "source",
+    "target_project",
+    "pilot_id",
+    "assurance",
+    "pilot_claims",
+    "artifact_evaluation",
+    "stage_evaluation",
+    "review_evaluation",
+    "conflicts",
+    "blocked",
+    "decision",
+    "installer_eligibility",
+    "evidence_scope",
+    "target_access_performed",
+    "writes_performed",
+    "commands_executed",
+    "installation_performed",
+    "owner"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../schemas/target-project-pilot-evaluation.schema.json"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "mode": {
+      "const": "target-project-pilot-evaluation"
+    },
+    "operation": {
+      "const": "read-only"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bootstrap_adoption_plan_sha256",
+        "pilot_record_sha256"
+      ],
+      "properties": {
+        "bootstrap_adoption_plan_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "pilot_record_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        }
+      }
+    },
+    "target_project": {
+      "$ref": "#/$defs/target_project"
+    },
+    "pilot_id": {
+      "$ref": "#/$defs/pilot_id"
+    },
+    "assurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selected_level",
+        "minimum_required_level",
+        "classification_sufficient"
+      ],
+      "properties": {
+        "selected_level": {
+          "enum": [
+            "lite",
+            "standard",
+            "high-assurance"
+          ]
+        },
+        "minimum_required_level": {
+          "enum": [
+            "lite",
+            "standard",
+            "high-assurance"
+          ]
+        },
+        "classification_sufficient": {
+          "type": "boolean"
+        }
+      }
+    },
+    "pilot_claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_branch",
+        "base_commit",
+        "result_commit",
+        "pilot_writes_performed",
+        "installation_performed",
+        "deployment_performed",
+        "production_access_performed"
+      ],
+      "properties": {
+        "task_branch": {
+          "$ref": "#/$defs/task_branch"
+        },
+        "base_commit": {
+          "$ref": "#/$defs/commit_sha"
+        },
+        "result_commit": {
+          "$ref": "#/$defs/commit_sha"
+        },
+        "pilot_writes_performed": {
+          "const": true
+        },
+        "installation_performed": {
+          "const": false
+        },
+        "deployment_performed": {
+          "const": false
+        },
+        "production_access_performed": {
+          "const": false
+        }
+      }
+    },
+    "artifact_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_roles",
+        "observed_roles",
+        "selected_paths",
+        "complete"
+      ],
+      "properties": {
+        "required_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact_role"
+          }
+        },
+        "observed_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact_role"
+          }
+        },
+        "selected_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/selected_path_item"
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "stage_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_stages",
+        "reported_stages",
+        "passed_stages",
+        "complete"
+      ],
+      "properties": {
+        "required_stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stage_id"
+          }
+        },
+        "reported_stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stage_id"
+          }
+        },
+        "passed_stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stage_id"
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "review_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diff_review_approved",
+        "human_approval_approved",
+        "rollback_evidence_satisfied",
+        "production_verification_satisfied"
+      ],
+      "properties": {
+        "diff_review_approved": {
+          "type": "boolean"
+        },
+        "human_approval_approved": {
+          "type": "boolean"
+        },
+        "rollback_evidence_satisfied": {
+          "type": "boolean"
+        },
+        "production_verification_satisfied": {
+          "type": "boolean"
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/conflict_item"
+      }
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "decision": {
+      "enum": [
+        "accepted",
+        "blocked"
+      ]
+    },
+    "installer_eligibility": {
+      "enum": [
+        "eligible-for-separate-installer-task",
+        "not-eligible"
+      ]
+    },
+    "evidence_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "independently_observed",
+        "target_state_verified",
+        "git_state_verified",
+        "production_runtime_verified"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "supplied-pilot-record",
+            "carried-forward-bootstrap-equivalence"
+          ]
+        },
+        "independently_observed": {
+          "const": false
+        },
+        "target_state_verified": {
+          "const": false
+        },
+        "git_state_verified": {
+          "const": false
+        },
+        "production_runtime_verified": {
+          "const": false
+        },
+        "carried_forward_from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "previous_pilot_evaluation_sha256",
+            "previous_bootstrap_adoption_plan_sha256",
+            "previous_harness_source"
+          ],
+          "properties": {
+            "previous_pilot_evaluation_sha256": {
+              "$ref": "#/$defs/sha256_digest"
+            },
+            "previous_bootstrap_adoption_plan_sha256": {
+              "$ref": "#/$defs/sha256_digest"
+            },
+            "previous_harness_source": {
+              "$ref": "#/$defs/harness_source"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "supplied-pilot-record"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "carried_forward_from"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "carried-forward-bootstrap-equivalence"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "carried_forward_from"
+            ]
+          }
+        }
+      ]
+    },
+    "target_access_performed": {
+      "const": false
+    },
+    "writes_performed": {
+      "const": false
+    },
+    "commands_executed": {
+      "const": false
+    },
+    "installation_performed": {
+      "const": false
+    },
+    "owner": {
+      "const": "target-project"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "accepted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocked": {
+            "const": false
+          },
+          "conflicts": {
+            "maxItems": 0
+          },
+          "installer_eligibility": {
+            "const": "eligible-for-separate-installer-task"
+          },
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          },
+          "artifact_evaluation": {
+            "properties": {
+              "complete": {
+                "const": true
+              }
+            }
+          },
+          "stage_evaluation": {
+            "properties": {
+              "complete": {
+                "const": true
+              }
+            }
+          },
+          "review_evaluation": {
+            "properties": {
+              "diff_review_approved": {
+                "const": true
+              },
+              "human_approval_approved": {
+                "const": true
+              },
+              "rollback_evidence_satisfied": {
+                "const": true
+              },
+              "production_verification_satisfied": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "blocked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocked": {
+            "const": true
+          },
+          "conflicts": {
+            "minItems": 1
+          },
+          "installer_eligibility": {
+            "const": "not-eligible"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blocked": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decision": {
+            "const": "accepted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blocked": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decision": {
+            "const": "blocked"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocked": {
+            "const": true
+          },
+          "decision": {
+            "const": "blocked"
+          },
+          "installer_eligibility": {
+            "const": "not-eligible"
+          },
+          "conflicts": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              },
+              "minimum_required_level": {
+                "const": "lite"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              },
+              "minimum_required_level": {
+                "const": "standard"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              },
+              "minimum_required_level": {
+                "const": "high-assurance"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              },
+              "minimum_required_level": {
+                "const": "lite"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              },
+              "minimum_required_level": {
+                "const": "standard"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              },
+              "minimum_required_level": {
+                "const": "high-assurance"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              },
+              "minimum_required_level": {
+                "const": "lite"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              },
+              "minimum_required_level": {
+                "const": "standard"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              },
+              "minimum_required_level": {
+                "const": "high-assurance"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

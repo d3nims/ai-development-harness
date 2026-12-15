@@ -1,0 +1,2445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:target-project-bootstrap-adoption-plan",
+  "title": "AI Development Harness Target-project Bootstrap/Adoption Dry-run Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?$"
+    },
+    "safe_repo_relative_path": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.\\.?(/|$))(?!.*/\\.\\.?(/|$))[^\\x00-\\x1f\\ufeff]+$"
+    },
+    "control_id": {
+      "enum": [
+        "broad-validation",
+        "ci-validation",
+        "draft-pr",
+        "explicit-diff-review",
+        "external-review",
+        "focused-validation",
+        "human-approval",
+        "independent-validation-review",
+        "managed-path-review",
+        "migration-plan",
+        "no-automatic-upgrade",
+        "pilot-before-installation",
+        "production-readiness-review",
+        "production-runtime-verification",
+        "project-inspection-evidence",
+        "protected-resource-review",
+        "read-only-dry-run",
+        "rollback-plan",
+        "security-privacy-review",
+        "separation-of-duties",
+        "source-provenance-pin",
+        "specialist-review-when-triggered",
+        "task-branch"
+      ]
+    },
+    "artifact_role": {
+      "enum": [
+        "adaptation-record",
+        "assurance-record",
+        "ci-validation-definition",
+        "external-review-record",
+        "independent-validation-record",
+        "migration-plan",
+        "production-verification-record",
+        "provenance-record",
+        "repository-rules",
+        "rollback-plan",
+        "security-privacy-review-record",
+        "tool-entry-adapters",
+        "validation-entrypoint"
+      ]
+    },
+    "mutation_category": {
+      "enum": [
+        "governance-documentation",
+        "runtime-application-code",
+        "dependency-build-configuration",
+        "data-schema-migration",
+        "deployment-infrastructure",
+        "production-access-runtime"
+      ]
+    },
+    "stage_id": {
+      "enum": [
+        "obtain-human-approval",
+        "perform-external-review",
+        "perform-independent-validation-review",
+        "perform-production-readiness-review",
+        "perform-production-runtime-verification",
+        "perform-security-privacy-review",
+        "perform-triggered-specialist-review",
+        "prepare-draft-pr",
+        "prepare-pilot",
+        "prepare-task-branch",
+        "review-managed-paths",
+        "review-migration-plan",
+        "review-protected-resources",
+        "review-rollback-plan",
+        "run-broad-validation",
+        "run-ci-validation",
+        "run-focused-validation",
+        "verify-assurance-classification",
+        "verify-source-plan"
+      ]
+    },
+    "artifact_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "owner",
+        "required",
+        "path_state",
+        "reason"
+      ],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/artifact_role"
+        },
+        "owner": {
+          "const": "target-project"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "path_state": {
+          "const": "unresolved-until-pilot"
+        },
+        "reason": {
+          "$ref": "#/$defs/evidence_item"
+        }
+      }
+    },
+    "stage_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "required",
+        "status",
+        "execution_allowed",
+        "owner",
+        "reason"
+      ],
+      "properties": {
+        "stage": {
+          "$ref": "#/$defs/stage_id"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "status": {
+          "const": "not-performed"
+        },
+        "execution_allowed": {
+          "const": false
+        },
+        "owner": {
+          "const": "target-project"
+        },
+        "reason": {
+          "$ref": "#/$defs/evidence_item"
+        }
+      }
+    },
+    "conflict_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "source",
+        "subject",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "source-plan-conflict",
+            "assurance-level-below-minimum"
+          ]
+        },
+        "source": {
+          "enum": [
+            "adaptation-plan",
+            "assurance-contract"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "$ref": "#/$defs/evidence_item"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source-plan-conflict"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "adaptation-plan"
+              },
+              "subject": {
+                "$ref": "#/$defs/safe_repo_relative_path"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "assurance-level-below-minimum"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "assurance-contract"
+              },
+              "subject": {
+                "enum": [
+                  "lite",
+                  "standard",
+                  "high-assurance"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evidence_item": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^(?!(?:sudo|rm|curl|wget|bash|sh|python3|python|node|npm|npx|yarn|pnpm|git|make|docker|kubectl|powershell|pwsh)\\b)(?!\\./)(?!.*cmd\\.exe)(?!.*[;|]\\s*\\S)(?!.*&&\\s*\\S)(?!.*`)(?!.*\\$\\()(?!.*[\\x00-\\x1F\\uFEFF])(?!.*(?:(?:[sS][eE][cC][rR][eE][tT]|[tT][oO][kK][eE][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[pP][aA][sS][sS][wW][dD]|[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL]|(?:[aA][pP][iI][_-]?[kK][eE][yY]|[aA][pP][iI]\\s[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][_-]?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS][_-]?[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE]\\s[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\s[kK][eE][yY]))|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]+|[bB][eE][aA][rR][eE][rR]\\s+[A-Za-z0-9._-]{10,}|\\b(?:[sS][eE][cC][rR][eE][tT]|[tT][oO][kK][eE][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[pP][aA][sS][sS][wW][dD]|[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL]|(?:[aA][pP][iI][_-]?[kK][eE][yY]|[aA][pP][iI]\\s[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][_-]?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS][_-]?[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE]\\s[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\s[kK][eE][yY]))\\b\\s*[:=]\\s*\\S+|(command|shell_cmd|exec|script_body)\\s*[:=]))\\S(?:.*\\S)?$"
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "mode",
+    "operation",
+    "read_only",
+    "source",
+    "harness_source",
+    "target_project",
+    "source_plan_mode",
+    "selected_profiles",
+    "assurance",
+    "protected_resources",
+    "managed_paths",
+    "pilot_write_paths",
+    "required_controls",
+    "required_artifacts",
+    "adoption_stages",
+    "pilot_requirements",
+    "conflicts",
+    "blocked",
+    "approval_requirements",
+    "target_access_performed",
+    "writes_performed",
+    "commands_executed",
+    "installation_performed"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../schemas/target-project-bootstrap-adoption-plan.schema.json"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "mode": {
+      "const": "target-project-bootstrap-adoption"
+    },
+    "operation": {
+      "const": "dry-run"
+    },
+    "read_only": {
+      "const": true
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adaptation_plan_sha256",
+        "assurance_contract_sha256"
+      ],
+      "properties": {
+        "adaptation_plan_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "assurance_contract_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        }
+      }
+    },
+    "harness_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "version",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "version": {
+          "$ref": "#/$defs/manifest_version"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "target_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "default_branch",
+        "project_kind",
+        "observed_commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_kind": {
+          "enum": [
+            "documentation",
+            "service",
+            "library",
+            "application",
+            "monorepo",
+            "other"
+          ]
+        },
+        "observed_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "source_plan_mode": {
+      "enum": [
+        "core-only"
+      ]
+    },
+    "selected_profiles": {
+      "const": []
+    },
+    "assurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selected_level",
+        "minimum_required_level",
+        "classification_sufficient",
+        "agent_policy",
+        "risk_signals",
+        "classification_evidence",
+        "owner",
+        "mutation_scope"
+      ],
+      "properties": {
+        "selected_level": {
+          "enum": [
+            "lite",
+            "standard",
+            "high-assurance"
+          ]
+        },
+        "minimum_required_level": {
+          "enum": [
+            "lite",
+            "standard",
+            "high-assurance"
+          ]
+        },
+        "classification_sufficient": {
+          "type": "boolean"
+        },
+        "agent_policy": {
+          "enum": [
+            "primary-agent-only",
+            "specialists-when-triggered",
+            "independent-specialist-reviews-required"
+          ]
+        },
+        "risk_signals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "none-observed",
+              "prototype-only",
+              "non-production",
+              "production",
+              "personal-data",
+              "public-service",
+              "deployment-or-infrastructure",
+              "financial-activity",
+              "automated-trading",
+              "payment-processing",
+              "health-or-medical-data",
+              "regulated-data",
+              "safety-critical",
+              "privileged-access",
+              "database-or-schema-migration"
+            ]
+          }
+        },
+        "classification_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        },
+        "owner": {
+          "const": "target-project"
+        },
+        "mutation_scope": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/mutation_category"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "agent_policy": {
+                "const": "primary-agent-only"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "agent_policy": {
+                "const": "specialists-when-triggered"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "agent_policy": {
+                "const": "independent-specialist-reviews-required"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "protected_resources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/safe_repo_relative_path"
+      }
+    },
+    "managed_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/safe_repo_relative_path"
+      }
+    },
+    "pilot_write_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"allOf": [{"$ref": "#/$defs/safe_repo_relative_path"}, {"not": {"pattern": "/$"}}]}
+    },
+    "required_controls": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/control_id"
+      }
+    },
+    "required_artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact_item"
+      }
+    },
+    "adoption_stages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stage_item"
+      }
+    },
+    "pilot_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "required_before_installation",
+        "separate_task_required",
+        "separate_approval_required",
+        "target_repository_selection_required",
+        "exact_observed_commit_required",
+        "write_scope_must_be_predeclared",
+        "diff_review_required",
+        "installer_allowed",
+        "target_mutation_allowed",
+        "rollback_evidence_required",
+        "production_verification_required"
+      ],
+      "properties": {
+        "status": {
+          "const": "not-started"
+        },
+        "required_before_installation": {
+          "const": true
+        },
+        "separate_task_required": {
+          "const": true
+        },
+        "separate_approval_required": {
+          "const": true
+        },
+        "target_repository_selection_required": {
+          "const": true
+        },
+        "exact_observed_commit_required": {
+          "const": true
+        },
+        "write_scope_must_be_predeclared": {
+          "const": true
+        },
+        "diff_review_required": {
+          "const": true
+        },
+        "installer_allowed": {
+          "const": false
+        },
+        "target_mutation_allowed": {
+          "const": false
+        },
+        "rollback_evidence_required": {
+          "type": "boolean"
+        },
+        "production_verification_required": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "rollback_evidence_required": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "production_verification_required": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/conflict_item"
+      }
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "approval_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "require_assurance_review",
+        "require_diff_review",
+        "require_task_branch",
+        "require_draft_pr",
+        "require_human_approval",
+        "require_pilot_approval"
+      ],
+      "properties": {
+        "require_assurance_review": {
+          "const": true
+        },
+        "require_diff_review": {
+          "const": true
+        },
+        "require_task_branch": {
+          "const": true
+        },
+        "require_draft_pr": {
+          "const": true
+        },
+        "require_human_approval": {
+          "const": true
+        },
+        "require_pilot_approval": {
+          "const": true
+        }
+      }
+    },
+    "target_access_performed": {
+      "const": false
+    },
+    "writes_performed": {
+      "const": false
+    },
+    "commands_executed": {
+      "const": false
+    },
+    "installation_performed": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              }
+            }
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_controls": {
+            "minItems": 13,
+            "maxItems": 13,
+            "prefixItems": [
+              {
+                "const": "source-provenance-pin"
+              },
+              {
+                "const": "project-inspection-evidence"
+              },
+              {
+                "const": "protected-resource-review"
+              },
+              {
+                "const": "managed-path-review"
+              },
+              {
+                "const": "read-only-dry-run"
+              },
+              {
+                "const": "focused-validation"
+              },
+              {
+                "const": "broad-validation"
+              },
+              {
+                "const": "explicit-diff-review"
+              },
+              {
+                "const": "task-branch"
+              },
+              {
+                "const": "draft-pr"
+              },
+              {
+                "const": "human-approval"
+              },
+              {
+                "const": "no-automatic-upgrade"
+              },
+              {
+                "const": "pilot-before-installation"
+              }
+            ],
+            "items": false
+          },
+          "required_artifacts": {
+            "minItems": 6,
+            "maxItems": 6,
+            "prefixItems": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "repository-rules"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "tool-entry-adapters"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "adaptation-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "assurance-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "validation-entrypoint"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "provenance-record"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "items": false
+          },
+          "adoption_stages": {
+            "minItems": 9,
+            "maxItems": 9,
+            "prefixItems": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "verify-source-plan"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "verify-assurance-classification"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "review-protected-resources"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "review-managed-paths"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "prepare-task-branch"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "run-focused-validation"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "run-broad-validation"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "prepare-pilot"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "obtain-human-approval"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "items": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              }
+            }
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_controls": {
+            "minItems": 16,
+            "maxItems": 16,
+            "prefixItems": [
+              {
+                "const": "source-provenance-pin"
+              },
+              {
+                "const": "project-inspection-evidence"
+              },
+              {
+                "const": "protected-resource-review"
+              },
+              {
+                "const": "managed-path-review"
+              },
+              {
+                "const": "read-only-dry-run"
+              },
+              {
+                "const": "focused-validation"
+              },
+              {
+                "const": "broad-validation"
+              },
+              {
+                "const": "explicit-diff-review"
+              },
+              {
+                "const": "task-branch"
+              },
+              {
+                "const": "draft-pr"
+              },
+              {
+                "const": "human-approval"
+              },
+              {
+                "const": "no-automatic-upgrade"
+              },
+              {
+                "const": "pilot-before-installation"
+              },
+              {
+                "const": "ci-validation"
+              },
+              {
+                "const": "external-review"
+              },
+              {
+                "const": "specialist-review-when-triggered"
+              }
+            ],
+            "items": false
+          },
+          "required_artifacts": {
+            "minItems": 6,
+            "maxItems": 6,
+            "prefixItems": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "repository-rules"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "tool-entry-adapters"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "adaptation-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "assurance-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "validation-entrypoint"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "provenance-record"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "items": false
+          },
+          "adoption_stages": {
+            "minItems": 10,
+            "maxItems": 10,
+            "prefixItems": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "verify-source-plan"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "verify-assurance-classification"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "review-protected-resources"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "review-managed-paths"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "prepare-task-branch"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "run-focused-validation"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "run-broad-validation"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "perform-triggered-specialist-review"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "prepare-pilot"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "obtain-human-approval"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "items": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              }
+            }
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_controls": {
+            "minItems": 22,
+            "maxItems": 22,
+            "prefixItems": [
+              {
+                "const": "source-provenance-pin"
+              },
+              {
+                "const": "project-inspection-evidence"
+              },
+              {
+                "const": "protected-resource-review"
+              },
+              {
+                "const": "managed-path-review"
+              },
+              {
+                "const": "read-only-dry-run"
+              },
+              {
+                "const": "focused-validation"
+              },
+              {
+                "const": "broad-validation"
+              },
+              {
+                "const": "explicit-diff-review"
+              },
+              {
+                "const": "task-branch"
+              },
+              {
+                "const": "draft-pr"
+              },
+              {
+                "const": "human-approval"
+              },
+              {
+                "const": "no-automatic-upgrade"
+              },
+              {
+                "const": "pilot-before-installation"
+              },
+              {
+                "const": "ci-validation"
+              },
+              {
+                "const": "external-review"
+              },
+              {
+                "const": "independent-validation-review"
+              },
+              {
+                "const": "security-privacy-review"
+              },
+              {
+                "const": "separation-of-duties"
+              },
+              {
+                "const": "rollback-plan"
+              },
+              {
+                "const": "migration-plan"
+              },
+              {
+                "const": "production-readiness-review"
+              },
+              {
+                "const": "production-runtime-verification"
+              }
+            ],
+            "items": false
+          },
+          "required_artifacts": {
+            "minItems": 11,
+            "maxItems": 11,
+            "prefixItems": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "repository-rules"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "tool-entry-adapters"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "adaptation-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "assurance-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "validation-entrypoint"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "provenance-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "independent-validation-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "security-privacy-review-record"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "rollback-plan"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "migration-plan"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/artifact_item"
+                  },
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "production-verification-record"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "items": false
+          },
+          "adoption_stages": {
+            "minItems": 15,
+            "maxItems": 15,
+            "prefixItems": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "verify-source-plan"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "verify-assurance-classification"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "review-protected-resources"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "review-managed-paths"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "prepare-task-branch"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "run-focused-validation"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "run-broad-validation"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "perform-independent-validation-review"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "perform-security-privacy-review"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "review-rollback-plan"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "review-migration-plan"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "perform-production-readiness-review"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "perform-production-runtime-verification"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "prepare-pilot"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/stage_item"
+                  },
+                  {
+                    "properties": {
+                      "stage": {
+                        "const": "obtain-human-approval"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "items": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blocked": {
+            "const": false
+          }
+        }
+      },
+      "required": [
+        "blocked"
+      ],
+      "then": {
+        "properties": {
+          "conflicts": {
+            "maxItems": 0
+          },
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blocked": {
+            "const": true
+          }
+        }
+      },
+      "required": [
+        "blocked"
+      ],
+      "then": {
+        "properties": {
+          "conflicts": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_plan_mode": {
+            "const": "core-only"
+          }
+        },
+        "required": [
+          "source_plan_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "selected_profiles": {
+            "const": []
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              }
+            }
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pilot_requirements": {
+            "properties": {
+              "rollback_evidence_required": {
+                "const": false
+              },
+              "production_verification_required": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              }
+            }
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pilot_requirements": {
+            "properties": {
+              "rollback_evidence_required": {
+                "const": false
+              },
+              "production_verification_required": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              }
+            }
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pilot_requirements": {
+            "properties": {
+              "rollback_evidence_required": {
+                "const": true
+              },
+              "production_verification_required": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              },
+              "minimum_required_level": {
+                "const": "lite"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              },
+              "minimum_required_level": {
+                "const": "standard"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "lite"
+              },
+              "minimum_required_level": {
+                "const": "high-assurance"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              },
+              "minimum_required_level": {
+                "const": "lite"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              },
+              "minimum_required_level": {
+                "const": "standard"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "standard"
+              },
+              "minimum_required_level": {
+                "const": "high-assurance"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              },
+              "minimum_required_level": {
+                "const": "lite"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              },
+              "minimum_required_level": {
+                "const": "standard"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "selected_level": {
+                "const": "high-assurance"
+              },
+              "minimum_required_level": {
+                "const": "high-assurance"
+              }
+            },
+            "required": [
+              "selected_level",
+              "minimum_required_level"
+            ]
+          }
+        },
+        "required": [
+          "assurance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "classification_sufficient": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "contains": {
+                  "const": "none-observed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "contains": {
+                  "const": "prototype-only"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "not": {
+                  "contains": {
+                    "const": "production"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "contains": {
+                  "const": "prototype-only"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "not": {
+                  "contains": {
+                    "enum": [
+                      "financial-activity",
+                      "automated-trading",
+                      "payment-processing",
+                      "health-or-medical-data",
+                      "regulated-data",
+                      "safety-critical",
+                      "privileged-access",
+                      "database-or-schema-migration"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "contains": {
+                  "const": "non-production"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "not": {
+                  "contains": {
+                    "const": "production"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "contains": {
+                  "enum": [
+                    "financial-activity",
+                    "automated-trading",
+                    "payment-processing",
+                    "health-or-medical-data",
+                    "regulated-data",
+                    "safety-critical",
+                    "privileged-access",
+                    "database-or-schema-migration"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "minimum_required_level": {
+                "const": "high-assurance"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "not": {
+                  "contains": {
+                    "enum": [
+                      "financial-activity",
+                      "automated-trading",
+                      "payment-processing",
+                      "health-or-medical-data",
+                      "regulated-data",
+                      "safety-critical",
+                      "privileged-access",
+                      "database-or-schema-migration"
+                    ]
+                  }
+                },
+                "contains": {
+                  "enum": [
+                    "production",
+                    "personal-data",
+                    "public-service",
+                    "deployment-or-infrastructure"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "minimum_required_level": {
+                "const": "standard"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "risk_signals": {
+                "not": {
+                  "contains": {
+                    "enum": [
+                      "financial-activity",
+                      "automated-trading",
+                      "payment-processing",
+                      "health-or-medical-data",
+                      "regulated-data",
+                      "safety-critical",
+                      "privileged-access",
+                      "database-or-schema-migration",
+                      "production",
+                      "personal-data",
+                      "public-service",
+                      "deployment-or-infrastructure"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "assurance": {
+            "properties": {
+              "minimum_required_level": {
+                "const": "lite"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

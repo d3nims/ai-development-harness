@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:project-adoption-assurance",
+  "title": "AI Development Harness Project-adoption Assurance Contract (explicit target-project-owned input)",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "risk_signal": {
+      "enum": [
+        "none-observed",
+        "prototype-only",
+        "non-production",
+        "production",
+        "personal-data",
+        "public-service",
+        "deployment-or-infrastructure",
+        "financial-activity",
+        "automated-trading",
+        "payment-processing",
+        "health-or-medical-data",
+        "regulated-data",
+        "safety-critical",
+        "privileged-access",
+        "database-or-schema-migration"
+      ]
+    },
+    "evidence_item": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^(?!(?:sudo|rm|curl|wget|bash|sh|python3|python|node|npm|npx|yarn|pnpm|git|make|docker|kubectl|powershell|pwsh)\\b)(?!\\./)(?!.*cmd\\.exe)(?!.*[;|]\\s*\\S)(?!.*&&\\s*\\S)(?!.*`)(?!.*\\$\\()(?!.*[\\x00-\\x1F\\uFEFF])(?!.*(?:(?:[sS][eE][cC][rR][eE][tT]|[tT][oO][kK][eE][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[pP][aA][sS][sS][wW][dD]|[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL]|(?:[aA][pP][iI][_-]?[kK][eE][yY]|[aA][pP][iI]\\s[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][_-]?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS][_-]?[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE]\\s[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\s[kK][eE][yY]))|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]+|[bB][eE][aA][rR][eE][rR]\\s+[A-Za-z0-9._-]{10,}|\\b(?:[sS][eE][cC][rR][eE][tT]|[tT][oO][kK][eE][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[pP][aA][sS][sS][wW][dD]|[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL]|(?:[aA][pP][iI][_-]?[kK][eE][yY]|[aA][pP][iI]\\s[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][_-]?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS][_-]?[kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE]\\s[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\s[kK][eE][yY]))\\b\\s*[:=]\\s*\\S+|(command|shell_cmd|exec|script_body)\\s*[:=]))\\S(?:.*\\S)?$"
+    },
+    "mutation_category": {
+      "enum": [
+        "governance-documentation",
+        "runtime-application-code",
+        "dependency-build-configuration",
+        "data-schema-migration",
+        "deployment-infrastructure",
+        "production-access-runtime"
+      ]
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "mode",
+    "source",
+    "target_project",
+    "selected_level",
+    "risk_signals",
+    "mutation_scope",
+    "classification_evidence",
+    "owner",
+    "downgrade_policy",
+    "pilot_policy"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../schemas/project-adoption-assurance.schema.json"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "mode": {
+      "const": "project-adoption-assurance"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adaptation_plan_sha256"
+      ],
+      "properties": {
+        "adaptation_plan_sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        }
+      }
+    },
+    "target_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "default_branch",
+        "project_kind",
+        "observed_commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_kind": {
+          "enum": [
+            "documentation",
+            "service",
+            "library",
+            "application",
+            "monorepo",
+            "other"
+          ]
+        },
+        "observed_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "selected_level": {
+      "enum": [
+        "lite",
+        "standard",
+        "high-assurance"
+      ]
+    },
+    "risk_signals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 15,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/risk_signal"
+      }
+    },
+    "mutation_scope": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/mutation_category"
+      }
+    },
+    "classification_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      }
+    },
+    "owner": {
+      "const": "target-project"
+    },
+    "downgrade_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automatic",
+        "allow_below_computed_minimum",
+        "require_human_reclassification"
+      ],
+      "properties": {
+        "automatic": {
+          "const": false
+        },
+        "allow_below_computed_minimum": {
+          "const": false
+        },
+        "require_human_reclassification": {
+          "const": true
+        }
+      }
+    },
+    "pilot_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_before_installation",
+        "separate_task_required",
+        "separate_approval_required",
+        "target_mutation_allowed",
+        "installer_allowed"
+      ],
+      "properties": {
+        "required_before_installation": {
+          "const": true
+        },
+        "separate_task_required": {
+          "const": true
+        },
+        "separate_approval_required": {
+          "const": true
+        },
+        "target_mutation_allowed": {
+          "const": false
+        },
+        "installer_allowed": {
+          "const": false
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "risk_signals": {
+            "contains": {
+              "const": "none-observed"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "risk_signals": {
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "risk_signals": {
+            "contains": {
+              "const": "prototype-only"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "risk_signals": {
+            "not": {
+              "contains": {
+                "const": "production"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "risk_signals": {
+            "contains": {
+              "const": "prototype-only"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "risk_signals": {
+            "not": {
+              "contains": {
+                "enum": [
+                  "financial-activity",
+                  "automated-trading",
+                  "payment-processing",
+                  "health-or-medical-data",
+                  "regulated-data",
+                  "safety-critical",
+                  "privileged-access",
+                  "database-or-schema-migration"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "risk_signals": {
+            "contains": {
+              "const": "non-production"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "risk_signals": {
+            "not": {
+              "contains": {
+                "const": "production"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

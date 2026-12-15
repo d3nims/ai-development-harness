@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-development-harness:schemas:embedded-harness-installation-request",
+  "title": "AI Development Harness Embedded Core-only Installation Request (target-project owned)",
+  "description": "An explicit, target-project-owned, machine-readable request binding one Core-only adaptation chain to one target repository, task branch, and expected base commit. This document declares intent and scope only. It contains no executable command, shell fragment, credential, token, secret, arbitrary file content, absolute path, '..' traversal, Windows drive path, or backslash-separated target path. No field in this document constitutes or substitutes for current human approval: an actual installation is performed only when a user explicitly invokes the installer with '--apply'.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "owner_name": {
+      "type": "string",
+      "pattern": "^[^/\\s]+/[^/\\s]+$"
+    },
+    "safe_repo_relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.{1,2}(/|$))(?!.*/\\.{1,2}(/|$))[^\\x00-\\x1f\\ufeff]+$"
+    },
+    "policy_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One declaration of where a single installed policy document is actually exercised in this target. A declaration is intent about future work, not an observation, so it is authored rather than derived. Exactly one companion field is required per binding kind, and no other companion field may be present.",
+      "required": [
+        "role",
+        "binding"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "context-efficiency-policy",
+            "delivery-policy",
+            "failure-policy",
+            "observability-policy",
+            "ownership-record",
+            "security-boundaries",
+            "validation-policy",
+            "workflow-routing-policy"
+          ]
+        },
+        "binding": {
+          "enum": [
+            "embedded-in-procedure",
+            "enforced-by-hook",
+            "not-applicable",
+            "reviewer-asserted"
+          ]
+        },
+        "procedure_path": {
+          "description": "Repository-relative path of the target-owned procedure document that forces this policy to be read during work.",
+          "$ref": "#/$defs/safe_repo_relative_path"
+        },
+        "hook_event": {
+          "description": "Identifier of the execution-time hook event that turns this policy into a gate. This request never installs the hook; the target project owns its own hook configuration.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "reason_code": {
+          "description": "Closed set of exemption reasons, each mechanically re-checkable later so an exemption cannot silently become stale.",
+          "enum": [
+            "no-automated-validation",
+            "no-git-remote",
+            "no-git-repository"
+          ]
+        },
+        "note": {
+          "description": "Human judgement that the three checkable binding kinds cannot express. A drift check never reports this as honored, only as unverifiable.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["binding"],
+            "properties": {"binding": {"const": "embedded-in-procedure"}}
+          },
+          "then": {
+            "required": ["procedure_path"],
+            "not": {
+              "anyOf": [
+                {"required": ["hook_event"]},
+                {"required": ["reason_code"]},
+                {"required": ["note"]}
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["binding"],
+            "properties": {"binding": {"const": "enforced-by-hook"}}
+          },
+          "then": {
+            "required": ["hook_event"],
+            "not": {
+              "anyOf": [
+                {"required": ["procedure_path"]},
+                {"required": ["reason_code"]},
+                {"required": ["note"]}
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["binding"],
+            "properties": {"binding": {"const": "not-applicable"}}
+          },
+          "then": {
+            "required": ["reason_code"],
+            "not": {
+              "anyOf": [
+                {"required": ["procedure_path"]},
+                {"required": ["hook_event"]},
+                {"required": ["note"]}
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["binding"],
+            "properties": {"binding": {"const": "reviewer-asserted"}}
+          },
+          "then": {
+            "required": ["note"],
+            "not": {
+              "anyOf": [
+                {"required": ["procedure_path"]},
+                {"required": ["hook_event"]},
+                {"required": ["reason_code"]}
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "mode",
+    "operation",
+    "installation_scope",
+    "source",
+    "harness_source",
+    "target_project",
+    "target_task_branch",
+    "expected_target_base_commit",
+    "project_local_authority_path",
+    "selected_agents",
+    "policy_bindings",
+    "ownership",
+    "overwrite_policy"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../schemas/embedded-harness-installation-request.schema.json"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "mode": {
+      "const": "embedded-harness-installation-request"
+    },
+    "operation": {
+      "const": "installation-request"
+    },
+    "installation_scope": {
+      "const": "core-only"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adaptation_plan_sha256",
+        "bootstrap_adoption_plan_sha256",
+        "pilot_evaluation_sha256"
+      ],
+      "properties": {
+        "adaptation_plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bootstrap_adoption_plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "pilot_evaluation_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "harness_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "version",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/owner_name"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?$"
+        },
+        "commit": {
+          "$ref": "#/$defs/commit"
+        }
+      }
+    },
+    "target_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Deliberately excludes any commit field: `expected_target_base_commit` is this request's only commit representation, so two divergent commit values on the request side are structurally impossible.",
+      "required": [
+        "repository",
+        "default_branch",
+        "project_kind"
+      ],
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/owner_name"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_kind": {
+          "enum": [
+            "documentation",
+            "service",
+            "library",
+            "application",
+            "monorepo",
+            "other"
+          ]
+        }
+      }
+    },
+    "target_task_branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_target_base_commit": {
+      "description": "The canonical target base commit. Must equal the adaptation plan's, bootstrap/adoption plan's, and pilot evaluation's target_project.observed_commit, and the target repository's actual HEAD at installation time.",
+      "$ref": "#/$defs/commit"
+    },
+    "project_local_authority_path": {
+      "description": "One existing, non-symlink, target-owned Markdown document relative to the target repository root. It is linked from the rendered PROJECT_RULES.md and is never read as executable content.",
+      "type": "string",
+      "minLength": 4,
+      "pattern": "^(?![A-Za-z]:/)(?!/)(?!.*//)(?!.*\\\\)(?!\\.{1,2}(/|$))(?!.*/\\.{1,2}(/|$))[^\\x00-\\x1f\\ufeff]+\\.md$"
+    },
+    "selected_agents": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "claude",
+          "codex"
+        ]
+      }
+    },
+    "policy_bindings": {
+      "description": "Exactly one declaration per policy-bearing installed role. A structurally correct installation whose policies are never exercised is indistinguishable from a working one without this declaration, so the declaration is required rather than optional: an optional anti-dormancy field would itself go dormant.",
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/policy_binding"
+      },
+      "allOf": [
+        {"contains": {"type": "object", "required": ["role"], "properties": {"role": {"const": "context-efficiency-policy"}}}},
+        {"contains": {"type": "object", "required": ["role"], "properties": {"role": {"const": "delivery-policy"}}}},
+        {"contains": {"type": "object", "required": ["role"], "properties": {"role": {"const": "failure-policy"}}}},
+        {"contains": {"type": "object", "required": ["role"], "properties": {"role": {"const": "observability-policy"}}}},
+        {"contains": {"type": "object", "required": ["role"], "properties": {"role": {"const": "ownership-record"}}}},
+        {"contains": {"type": "object", "required": ["role"], "properties": {"role": {"const": "security-boundaries"}}}},
+        {"contains": {"type": "object", "required": ["role"], "properties": {"role": {"const": "validation-policy"}}}},
+        {"contains": {"type": "object", "required": ["role"], "properties": {"role": {"const": "workflow-routing-policy"}}}}
+      ]
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "installed_files_owner",
+        "configuration_owner"
+      ],
+      "properties": {
+        "installed_files_owner": {
+          "const": "target-project"
+        },
+        "configuration_owner": {
+          "const": "target-project"
+        }
+      }
+    },
+    "overwrite_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overwrite_existing",
+        "merge_existing",
+        "delete_existing",
+        "automatic_upgrade"
+      ],
+      "properties": {
+        "overwrite_existing": {
+          "const": false
+        },
+        "merge_existing": {
+          "const": false
+        },
+        "delete_existing": {
+          "const": false
+        },
+        "automatic_upgrade": {
+          "const": false
+        }
+      }
+    }
+  }
+}

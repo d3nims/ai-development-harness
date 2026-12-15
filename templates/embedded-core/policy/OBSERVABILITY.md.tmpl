@@ -1,0 +1,36 @@
+# Harness Observability and Evaluation
+
+task-run 기록이 켜져 있거나 기록을 평가할 때만 읽습니다. 기본값은 `off`이며,
+꺼져 있으면 이 문서는 아무것도 요구하지 않고 readiness에도 영향을 주지 않습니다.
+
+## Recording Mode
+
+이 project가 local 기록을 켜려면 다음을 명시적으로 실행합니다. 파일이 설치되어
+있다는 사실은 활성화가 아니며, network telemetry mode는 없습니다.
+
+    git config ai-harness.observability.mode local-summary
+
+## What Is Recorded
+
+관찰 가능한 workflow 이벤트, 카운터, 닫힌 enum 상태만 기록합니다. private
+reasoning, 전체 prompt·응답, 소스 내용, raw log, secret, credential, 개인정보,
+환경변수 값은 기록하지 않습니다. 논리적 역할과 물리적 agent 실행은 따로
+기록합니다. 계약은
+[.ai-harness-task-run-record.schema.json](.ai-harness-task-run-record.schema.json)이
+소유합니다.
+
+token 사용은 실제로 얻을 수 있을 때만 `observed` 또는 `tool-reported`로 적고,
+아니면 `unavailable`로 둡니다. 추정하지 않습니다.
+
+record는 `git rev-parse --git-path ai-harness/task-runs` 아래, `git status`에
+나타나지 않는 Git-private 경로에 task마다 하나씩 씁니다.
+
+## Tools
+
+[.ai-harness-record_task_run.py](.ai-harness-record_task_run.py)가 기록하고
+[.ai-harness-evaluate_task_runs.py](.ai-harness-evaluate_task_runs.py)가
+요약합니다. 둘 다 standard-library 전용이며 network나 LLM을 호출하지 않습니다.
+evaluator는 누락된 token을 0으로 세지 않고 coverage를 함께 보고합니다.
+
+기록에 실패하면 짧게 보고하고 계속합니다. 기록 실패가 task 결과를 바꾸지
+않습니다.
